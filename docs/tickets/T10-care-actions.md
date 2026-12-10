@@ -20,6 +20,7 @@ The owner needs to record care actions that have actually been performed so the 
 - A confirmation message is displayed after successful saving.
 - Validation or saving errors are displayed clearly.
 - Recommendations are not automatically recorded as completed actions.
+- The Plant Details screen displays saved care actions associated with the selected plant.
 
 ## Touches
 
@@ -32,8 +33,8 @@ The owner needs to record care actions that have actually been performed so the 
 
 ## Notes
 
-Only actions explicitly entered or confirmed by the owner may be stored as performed actions.
-
-The system must distinguish between a suggested action and an action that has actually happened.
-
-This ticket does not include automatic watering, IoT control, or sensor-based care tracking.
+- Only actions explicitly entered or confirmed by the owner may be stored as performed actions.
+- Saving a care action means the owner confirms that the action has been performed.
+- The system must distinguish between a suggested action and an action that has actually happened.
+- A care action must remain associated with the correct individual plant.
+- This ticket does not include automatic watering, IoT control, or sensor-based care tracking.

@@ -20,6 +20,7 @@ The owner needs to review inspection results and keep saved inspection records a
 - A saved inspection is associated with the correct plant record.
 - The saved inspection includes its date and available image reference.
 - Saved inspections can be retrieved as part of the plant's inspection history.
+- The Plant Details screen can display the saved inspection history.
 - A clear message is displayed when no result is available or saving fails.
 
 ## Touches
@@ -34,10 +35,10 @@ The owner needs to review inspection results and keep saved inspection records a
 
 ## Notes
 
-Inspection results are possible visual assessments, not guaranteed diagnoses.
-
-The system must not claim that an image measures actual soil moisture.
-
-An inspection result is saved only when the owner chooses to save it. Displaying a recommendation does not mean that the owner has performed the suggested action.
-
-If the AI model or service is not ready, use clearly identified test data only for interface and workflow testing.
+- Inspection results are possible visual assessments, not guaranteed diagnoses.
+- The system must not claim that an image measures actual soil moisture.
+- An inspection result is saved only when the owner chooses to save it.
+- Displaying a recommendation does not mean that the owner has performed the suggested action.
+- Each inspection must remain associated with the individual plant selected by the owner.
+- If the AI model or service is not ready, use clearly identified test data only for interface and workflow testing.
+- Mock results must not be presented as real AI-generated assessments.

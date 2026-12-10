@@ -2,15 +2,15 @@
 
 **Program:** IEEE WIE JS Mentorship Program 2026  
 **Track:** AI & Programming  
-**Last Updated:** 2026-11-12  
-**Update:** After Task 04 — Design and Backlog Preparation
+**Last Updated:** 2026-12-10  
+**Update:** Documentation Alignment Before Initial Implementation
 
 This document records the confirmed project decisions, design choices, rejected ideas, deferred features, and remaining open decisions for Smart Nursery Assistant.
 
 ## 1. Confirmed Project Decisions
 
 ### D1. Image-Based Plant Inspection
-**Decision:** The first version will use plant images as the main input for AI-assisted plant identification and visible condition assessment.
+**Decision:** The first version will use plant images as the main input for AI-assisted plant identification and visible condition assessment within supported categories.
 
 **Reason:** Images provide a practical starting point for inspecting plants without requiring additional physical equipment.
 
@@ -34,13 +34,12 @@ This document records the confirmed project decisions, design choices, rejected 
 
 **Reason:** The initial focus is identifying possible problems and providing useful guidance rather than estimating disease severity.
 
-### D6 – Handling Insufficient Inspection Evidence
-
+### D6. Handling Insufficient Inspection Evidence
 **Decision:** The image inspection flow will not automatically ask follow-up questions or request additional images. If the submitted image and available plant information are insufficient for a useful assessment, the system will clearly communicate that the result is uncertain or that there is insufficient information.
 
-The user can voluntarily continue the discussion through the separate AI Assistant Chat screen.
+The owner can voluntarily continue the discussion through the separate AI Assistant Chat screen.
 
-**Reason:** The MVP should keep the inspection process simple and avoid requiring additional steps from the user. Uncertain results should be communicated honestly rather than presented as confirmed diagnoses.
+**Reason:** The MVP should keep the inspection process simple and avoid requiring additional steps from the owner. Uncertain results should be communicated honestly rather than presented as confirmed diagnoses.
 
 ### D7. Separate Individual Plant Records
 **Decision:** Every individual plant will have its own record, even when multiple plants belong to the same species.
@@ -65,7 +64,7 @@ The user can voluntarily continue the discussion through the separate AI Assista
 **Reason:** A suggested action must not be confused with an action that has already happened.
 
 ### D11. Recommended Next Actions
-**Decision:** The system will suggest relevant next actions and help prioritize plants that may need attention, with explanations.
+**Decision:** The system will suggest relevant next actions and help prioritize plants that may need attention, with explanations when available.
 
 **Reason:** The owner needs help deciding which plants to inspect or handle first.
 
@@ -99,7 +98,7 @@ The assistant should use available plant records, inspection results, plant hist
 **Reason:** A dedicated chat interface provides a clear place for ongoing questions while keeping the assistant connected to individual plant records.
 
 ### D17. Arabic-First Interface
-**Decision:** Arabic will be the primary interface language, with English as a secondary language.
+**Decision:** Arabic will be the primary interface language, with English supported as a secondary language. Arabic screens will use right-to-left (RTL) layout.
 
 **Reason:** The application is intended for use in a Jordanian nursery, so Arabic accessibility is important.
 
@@ -121,7 +120,7 @@ The assistant should use available plant records, inspection results, plant hist
 ## 2. UI and Design Decisions
 
 ### D21. Six Main Application Screens
-**Decision:** The first-version interface will contain six main screens:
+**Decision:** The first-version interface will contain six main application screens:
 
 1. Home Dashboard
 2. My Plants
@@ -130,7 +129,9 @@ The assistant should use available plant records, inspection results, plant hist
 5. Plant Inspection / Results
 6. AI Assistant Chat
 
-**Reason:** These screens cover the main workflow from viewing nursery status and adding plants to inspecting them, reviewing results, and asking the assistant for guidance.
+A separate Login screen will appear before the owner accesses the main application. It is an entry screen and is not counted as a seventh main application screen.
+
+**Reason:** The six main screens cover the core plant-management and assistance workflow, while Login provides the application entry point.
 
 ### D22. Mobile-First Responsive Layout
 **Decision:** The interface will prioritize mobile usability while remaining responsive to larger screens.
@@ -148,14 +149,27 @@ The assistant should use available plant records, inspection results, plant hist
 **Reason:** These colors support a clear plant-care identity while keeping the interface comfortable and visually organized.
 
 ### D25. Consistent Screen States
-**Decision:** Each of the six screens will document four interface states: Empty, Loading, Error, and Full.
+**Decision:** The design documentation defines four interface states for each main application screen: Empty, Loading, Error, and Full.
+
+The Login screen also documents these four states.
+
+The corresponding visual frames must be maintained in the design reference. Any state not yet created in the design file must be treated as pending rather than completed.
 
 **Reason:** Documenting these states clarifies how each screen should behave when data is missing, being loaded, unavailable, or successfully displayed.
 
-### D26. Design Documentation
-**Decision:** The six screen designs will be maintained in Canva, while their purposes, elements, data sources, actions, and four states will be documented in `docs/design.md`.
+### D26. Design Documentation and Reference
+**Decision:** The visual designs are maintained in Figma, while their purposes, elements, data sources, actions, and interface states are documented in `docs/design.md`.
 
 **Reason:** The visual design and implementation details need to be documented separately and clearly.
+
+### D31. Login Entry Screen and Authentication
+**Decision:** The application will display a Login screen as its first entry screen. Authentication is required before accessing the main application.
+
+The Login screen is separate from the six main application screens.
+
+The authentication implementation method has not yet been selected. The Login interface and its navigation entry point do not mean that authentication functionality has already been implemented.
+
+**Reason:** The application should provide a defined access point before displaying nursery records and other main application features.
 
 ## 3. Development and Backlog Decisions
 
@@ -183,12 +197,26 @@ The assistant should use available plant records, inspection results, plant hist
 
 **Reason:** These tasks establish the foundation required for the remaining application features.
 
+### D32. Database Selection During T03
+**Decision:** The database technology will be evaluated and selected during T03 — Plant Data Model and Storage.
+
+The selected technology and the reason for choosing it must be documented in `docs/stack.md` and this decision log.
+
+**Reason:** The application needs a consistent storage solution for individual plant records before implementing the plant-management features.
+
+### D33. Image-Storage Selection During T07
+**Decision:** The image-storage method will be evaluated and selected during T07 — Image Upload and Inspection Flow.
+
+The selected method must support the shared image-handling requirements for plant images and inspection images. The choice and its reason must be documented in `docs/stack.md` and this decision log.
+
+**Reason:** Plant registration and image-based inspection both depend on a consistent way to store and retrieve images.
+
 ## 4. Rejected or Deferred Ideas
 
 | Idea | Decision | Reason |
 |---|---|---|
 | Disease severity percentages | Not included in v1 | Not required for the initial goal |
-| Actual soil-moisture measurement | Deferred | Requires physical measurement capabilities |
+| Actual soil-moisture measurement | Not included in v1 | Requires physical measurement capabilities |
 | IoT sensors | Deferred | Outside the first version |
 | Automatic watering system | Deferred | Outside the first version |
 | Automatic individual-plant image matching | Rejected for v1 | The owner will select the plant record |
@@ -202,7 +230,7 @@ The assistant should use available plant records, inspection results, plant hist
 
 ## 5. Fresh-Chat Test Findings and Corrections
 
-A fresh-chat review was performed using the twelve project documentation files prepared for Task 03.
+A fresh-chat review was performed using the project documentation prepared for Task 03.
 
 The review correctly understood the project's main purpose, intended user, individual plant records, image-based assessment, care guidance, recommendations, and scope limitations.
 
@@ -229,10 +257,12 @@ The following decisions have not yet been finalized:
 - Final training and evaluation datasets.
 - Dataset suitability, label quality, licensing, and coverage.
 - Final AI model and model framework.
-- Conversational AI implementation approach.
-- Database technology.
-- Image-storage method.
-- Deployment and hosting approach.
+- Conversational AI implementation approach and provider.
+- Database technology, to be evaluated and selected during T03.
+- Image-storage method, to be evaluated and selected during T07.
+- Authentication implementation method.
+- Model deployment method.
+- Hosting platform.
 - Offline-access requirements.
 - Detailed recommendation prioritization rules.
 - Detailed plant-record editing and deletion rules.
@@ -245,10 +275,17 @@ These decisions will be finalized during implementation and testing when technic
 
 At the time of this update:
 
-- The six main application screens have been prepared in Canva.
+- The project scope, requirements, and conceptual data model have been documented.
+- Six main application screens have been designed.
+- A separate Login entry screen has been added to the UI design.
+- The visual design reference is maintained in Figma.
 - The design documentation is available in `docs/design.md`.
+- The system architecture has been updated to include the authentication component and Login flow.
 - Ten development tickets have been prepared under `docs/tickets/`.
-- The implementation architecture and data model still require review during development.
+- The tickets and project documentation have been reviewed for consistency.
+- The initial application implementation has not started.
+- No final database or image-storage method has been selected.
+- No authentication implementation method has been selected.
 - No final AI model has been selected or trained.
 - No complete application implementation has been completed yet.
 

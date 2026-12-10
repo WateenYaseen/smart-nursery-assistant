@@ -1,10 +1,16 @@
 # Smart Nursery Assistant — UI Design
 
+**Program:** IEEE WIE JS Mentorship Program 2026  
+**Track:** AI & Programming  
+**Status:** Updated proposed UI design
+
 ## 1. Design Overview
 
 Smart Nursery Assistant is a responsive, Arabic-first web application designed to help a nursery owner monitor individual plants, review possible plant problems, receive care recommendations, and ask an AI assistant questions.
 
-The interface follows a mobile-first approach because the main user is expected to access the application through a mobile browser.
+The interface follows a mobile-first approach because the main user is expected to access the application through a mobile browser, primarily on an Android smartphone.
+
+The application includes a login screen followed by six main application screens.
 
 ### Design Principles
 
@@ -13,10 +19,49 @@ The interface follows a mobile-first approach because the main user is expected 
 - Keep the interface easy to understand and navigate.
 - Display AI recommendations clearly without presenting results as guaranteed diagnoses.
 - Keep a separate record for each individual plant.
+- Require the owner to select an individual plant record before starting an inspection.
 - Use consistent navigation and visual components across all screens.
 - Provide clear feedback when an action succeeds, fails, or is in progress.
+- Communicate uncertainty and system limitations clearly.
 
-## 2. Screen 1 — Home Dashboard
+## 2. Screen 1 — Login
+
+### Purpose
+
+Allow the owner to access the application before viewing and managing nursery information.
+
+### Main Elements
+
+- Application name and identity.
+- Login credentials fields.
+- Login action.
+- Clear validation and error messages.
+
+### Data Sources
+
+- User-entered login credentials.
+- Authentication service, when implemented.
+
+### User Actions
+
+- Enter login credentials.
+- Submit the login form.
+- Correct entered information when validation fails.
+
+### UI States
+
+- **Empty:** Display the login form with empty credentials fields.
+- **Loading:** Show a loading indicator while the login request is being processed and prevent duplicate submissions where appropriate.
+- **Error:** Display a clear message when credentials are invalid or the login request fails, while allowing the owner to try again.
+- **Full:** Display the login form with the required information entered and ready for submission.
+
+### Important Notes
+
+- Login must be the first screen shown when accessing the application.
+- Successful authentication provides access to the main application.
+- Authentication implementation details remain subject to the technical decisions made during development.
+
+## 3. Screen 2 — Home Dashboard
 
 ### Purpose
 
@@ -44,7 +89,7 @@ Provide a quick overview of the nursery and highlight plants that may need atten
 
 - Open a plant's details.
 - Add a new plant.
-- Start an inspection.
+- Start an inspection after selecting an individual plant.
 - Open the AI Assistant.
 - Navigate to My Plants.
 
@@ -55,7 +100,7 @@ Provide a quick overview of the nursery and highlight plants that may need atten
 - **Error:** Show a clear message if dashboard data cannot be loaded, with a Retry action.
 - **Full:** Display plant counts, follow-up reminders, recent activity, and quick actions using available records.
 
-## 3. Screen 2 — My Plants
+## 4. Screen 3 — My Plants
 
 ### Purpose
 
@@ -68,7 +113,6 @@ Display all registered plants and allow the owner to find and open an individual
 - Plant name and optional image.
 - Short status or follow-up indicator.
 - Last inspection date, when available.
-- Search or filter controls, if implemented.
 - Add Plant action.
 - Main navigation.
 
@@ -81,7 +125,6 @@ Display all registered plants and allow the owner to find and open an individual
 ### User Actions
 
 - Open an individual plant record.
-- Search or filter plants, if available.
 - Add a new plant.
 
 ### UI States
@@ -91,7 +134,7 @@ Display all registered plants and allow the owner to find and open an individual
 - **Error:** Show a message explaining that the plant list could not be loaded and provide Retry.
 - **Full:** Display the saved plants with their available images, names, and latest follow-up information.
 
-## 4. Screen 3 — Add Plant
+## 5. Screen 4 — Add Plant
 
 ### Purpose
 
@@ -100,7 +143,7 @@ Allow the owner to create a separate record for an individual plant.
 ### Main Elements
 
 - Screen title.
-- Plant image upload option.
+- Optional plant image upload.
 - Plant name field.
 - Optional notes field.
 - Save Plant action.
@@ -113,7 +156,7 @@ Allow the owner to create a separate record for an individual plant.
 
 ### User Actions
 
-- Upload or select a plant image.
+- Upload or select an optional plant image.
 - Enter a plant name.
 - Add optional notes.
 - Save the new plant record.
@@ -126,7 +169,13 @@ Allow the owner to create a separate record for an individual plant.
 - **Error:** Display a clear validation or saving error and allow the owner to try again without losing entered information.
 - **Full:** Display the completed form with the entered plant information, ready for submission. After successful saving, show a confirmation message and provide access to the new plant record.
 
-## 5. Screen 4 — Plant Details
+### Important Notes
+
+- Each plant must have its own individual record, even when multiple plants belong to the same species.
+- Adding a plant image does not automatically identify or match the plant to another existing record.
+- Image storage implementation will be determined in the relevant development task.
+
+## 6. Screen 5 — Plant Details
 
 ### Purpose
 
@@ -167,152 +216,4 @@ Show the information and history associated with one selected plant.
 - **Empty:** The plant record exists, but no inspection or care history is available. Show the available plant information and actions to get started.
 - **Loading:** Show placeholders while plant details and related records are retrieved.
 - **Error:** Show a clear message if plant details or related records cannot be retrieved, with a Retry action.
-- **Full:** Display the plant information, latest inspection, care summary, recommendations, and available history.
-
-## 6. Screen 5 — Plant Inspection / Results
-
-### Purpose
-
-Allow the owner to submit a plant image and review possible visible problems and care recommendations.
-
-### Main Elements
-
-- Selected plant name.
-- Image upload or change option.
-- Start Inspection action.
-- Inspection result.
-- Possible problems or diseases.
-- Visible symptoms.
-- Explanation of uncertainty.
-- Care and follow-up recommendations.
-- Save Inspection Result action.
-
-### Data Sources
-
-- Selected plant record.
-- Uploaded image.
-- AI image-analysis output.
-- Plant-care knowledge source, when available.
-
-### User Actions
-
-- Select or change the image.
-- Start image analysis.
-- Review possible issues and visible symptoms.
-- Read suggested care actions.
-- Save the inspection result to the selected plant's history.
-
-### UI States
-
-- **Empty:** No image has been selected. Show an image-upload area and a short instruction.
-- **Loading:** Show a progress indicator while the image is being analyzed. Prevent duplicate submissions where appropriate.
-- **Error:** Show a message if the image upload or analysis fails, with an option to retry.
-- **Full:** Display the uploaded image, possible issues, visible symptoms, uncertainty notice, and care recommendations.
-
-### Important Notes
-
-- Results are visual possibilities, not guaranteed diagnoses.
-- The system must communicate uncertainty when the image does not provide enough evidence.
-- Recommendations should not imply that soil moisture has been measured.
-- The owner decides whether to perform a recommended action.
-- An inspection result is saved only when the owner chooses to save it.
-- Every inspection must be associated with the plant selected by the owner.
-- Saving an inspection does not automatically mark recommended care actions as completed.
-
-## 7. Screen 6 — AI Assistant Chat
-
-### Purpose
-
-Provide a conversational assistant for plant-care questions, using the selected plant's context when available.
-
-### Main Elements
-
-- Conversation area.
-- Selected plant context, when applicable.
-- Suggested example questions.
-- Message input field.
-- Send action.
-- Assistant responses.
-- Clear indication when the assistant is uncertain.
-- Available conversation history.
-
-### Data Sources
-
-- User messages.
-- Assistant responses.
-- Selected plant record, if one is selected.
-- Relevant saved inspection and care history.
-- Available plant-care knowledge source.
-- Saved conversation history and related messages.
-
-### User Actions
-
-- Ask a plant-care question.
-- Send a message.
-- Continue an existing conversation.
-- Ask about the selected plant.
-- Open a plant record when needed.
-- View previous conversations, when available.
-
-### UI States
-
-- **Empty:** No messages exist yet. Show a welcome message and a few example questions.
-- **Loading:** Show an assistant typing or response-loading indicator after a message is sent.
-- **Error:** Show a message if sending or receiving a response fails, with an option to retry.
-- **Full:** Display the conversation history, assistant responses, and the message input area.
-
-### Important Notes
-
-- The assistant should use the selected plant's context when relevant.
-- Previous conversation messages should remain associated with their original conversation.
-- The assistant should communicate uncertainty when reliable information is unavailable.
-- Plant-care guidance should use available reference information when relevant.
-
-## 8. Navigation and Consistency
-
-The six screens use a consistent navigation structure:
-
-- Home
-- My Plants
-- Assistant
-
-Other screens are reached through actions from these main sections.
-
-The interface should maintain:
-
-- Consistent colors, typography, spacing, and buttons.
-- Clear Arabic labels and RTL alignment.
-- Visible feedback after important actions.
-- Readable error and empty-state messages.
-- Responsive behavior on mobile and desktop browsers.
-- Consistent plant information and navigation across related screens.
-
-## 9. Design Scope and Limitations
-
-The current design represents the planned MVP interface. It does not imply that the application or AI model has already been implemented.
-
-The MVP does not include:
-
-- IoT sensors or automatic irrigation.
-- Actual soil-moisture measurement.
-- Continuous camera monitoring.
-- Guaranteed plant disease diagnosis.
-- Automatic recording of care actions that the owner has not confirmed.
-- Automatic matching of uploaded images to individual plant records.
-- Employee, inventory, sales, or accounting management.
-
-The six visual screen designs are provided in the Canva design:
-
-**Smart Nursery Assistant — Mobile App UI**
-
-[Open the Canva design](https://www.canva.com/design/DAHatncfoL4/C4oqAlofNMjiIzYQ-hxwAA/edit)
-
-## 10. Design and Implementation Notes
-
-This document describes the intended interface behavior and the information required by each screen.
-
-The four UI states are documented for each screen to guide future implementation and testing.
-
-The visual designs are maintained separately in Canva. The application structure, database implementation, and AI integration will be developed in later implementation tasks.
-
-The design may be refined during development when technical limitations or usability testing reveal necessary changes.
+- **Full:** Display the plant information, latest inspection, care summary

@@ -15,7 +15,7 @@ The owner needs one place to view and access all registered individual plants.
 - Each plant is displayed as a separate item.
 - Each item displays the plant name.
 - An available plant image is displayed when present.
-- Available follow-up information or latest inspection date is displayed.
+- Available follow-up information or latest inspection date is displayed when available.
 - Selecting a plant opens its Plant Details screen.
 - An Add Plant action opens the Add Plant screen.
 - An empty state is displayed when no plants are registered.
@@ -33,4 +33,7 @@ The owner needs one place to view and access all registered individual plants.
 
 ## Notes
 
-Search and filtering may be added if time and implementation requirements allow. They are not required for the basic plant-list workflow.
+- Each registered plant must appear as a separate item, including plants with the same common name.
+- Follow-up information and inspection dates must be displayed only when corresponding records are available.
+- Search and filtering may be added if time and implementation requirements allow. They are not required for the basic plant-list workflow.
+- The screen must remain usable when plant images or inspection records are unavailable.

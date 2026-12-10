@@ -36,4 +36,8 @@ The owner needs to review the information and available history of one selected 
 
 ## Notes
 
-All displayed history must belong to the selected individual plant. Information from another plant must not be mixed into its record.
+- All displayed history must belong to the selected individual plant.
+- Information from another plant must not be mixed into its record.
+- Inspection history, recommendations, and care actions must be displayed only when corresponding records are available.
+- The screen must support a plant record that has not yet been inspected or received any care actions.
+- This ticket focuses on displaying plant information and available related records. Creating inspection records and care actions is handled in their respective tickets.

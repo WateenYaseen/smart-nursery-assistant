@@ -11,9 +11,10 @@ The owner needs to register each individual plant before managing its details or
 ## Done When
 
 - The Add Plant screen follows the approved UI design.
-- The screen includes a plant name field.
+- The screen includes a required plant name field.
 - The screen includes an optional notes field.
-- The owner can select or upload an optional plant image.
+- The screen provides an optional plant image field.
+- The plant image field can display an image reference when available.
 - Required fields are validated before saving.
 - The Save Plant action creates a separate plant record.
 - A successful save displays a confirmation message.
@@ -27,11 +28,15 @@ The owner needs to register each individual plant before managing its details or
 - Plant form component.
 - Plant data model.
 - Plant creation and storage operation.
-- Image upload component, if available.
+- Optional plant image reference.
 - Form validation and feedback.
 
 ## Notes
 
-Each submission creates a new individual plant record. The system must not automatically match the uploaded image to an existing plant record.
-
-The plant image is optional during registration.
+- Each submission creates a new individual plant record.
+- The system must not automatically match an uploaded image to an existing plant record.
+- The plant image is optional during registration.
+- Plant registration must work even when no image is provided.
+- The image upload and storage mechanism will be implemented through the shared image-upload work in T07.
+- Until image upload is available, the plant record must support an empty image reference.
+- This ticket does not include inspection image analysis or AI functionality.

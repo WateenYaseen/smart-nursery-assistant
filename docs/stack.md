@@ -2,26 +2,34 @@
 
 **Program:** IEEE WIE JS Mentorship Program 2026  
 **Track:** AI & Programming  
-**Status:** Proposed technology choices
+**Status:** Proposed technology choices  
+**Last Updated:** 2026-12-10
 
 ## 1. Application Type
 
 **Responsive Web Application**
 
-The first version will be developed as a web application that can be accessed through a browser on different screen sizes.
+The first version will be developed as a responsive web application accessible through a browser on different screen sizes.
+
+The application will follow a mobile-first approach, with Arabic as the primary interface language and right-to-left (RTL) support. English may be supported as a secondary language.
+
+The application will include a login entry screen before the six main application screens. The authentication implementation method has not yet been selected.
 
 ## 2. Proposed Technologies
 
 | Component | Proposed Technology | Purpose |
 |---|---|---|
-| Frontend | HTML, CSS, JavaScript | Build the application interface |
+| Frontend | HTML, CSS, JavaScript | Build the responsive application interface |
 | Backend | Python with Flask | Handle application requests and connect system components |
 | AI and Computer Vision | Python with suitable machine-learning libraries | Process images and assess supported plant categories |
 | Model Framework | TensorFlow or PyTorch — to be evaluated | Train and run the selected AI model |
-| Data Storage | Database — not selected yet | Store plant records, inspections, care actions, and recommendations |
-| Image Storage | To be selected | Store submitted plant images |
+| Data Storage | Database — not selected yet | Store plant records, inspections, care actions, recommendations, and related application data |
+| Image Storage | To be selected during T07 | Store plant images and inspection images |
+| Authentication | Implementation method not selected yet | Support access through the login entry screen |
 | Version Control | Git and GitHub | Track project changes and maintain the repository |
 | Development Environment | Local development environment | Build and test the application |
+
+The frontend and backend technologies are proposed choices. Other technology decisions will be made during development when the relevant requirements and implementation needs are evaluated.
 
 ## 3. Data Sources
 
@@ -30,6 +38,7 @@ Public plant-image datasets will be investigated as potential sources for model 
 Kaggle is one possible source, but no dataset has been finally selected or validated yet.
 
 Before selecting a dataset, the project will evaluate:
+
 - Supported plant types and conditions.
 - Label quality and consistency.
 - Image quality and diversity.
@@ -39,20 +48,47 @@ Before selecting a dataset, the project will evaluate:
 
 Local nursery images may be reserved for independent evaluation rather than used for training or tuning.
 
-## 4. Rejected or Deferred Choices
+No dataset or trained AI model is currently considered finalized or implemented.
+
+## 4. Technology Selection and Decision Timing
+
+The following decisions are assigned to specific development stages:
+
+- **Database technology:** To be evaluated and selected during T03 — Plant Data Model and Storage.
+- **Image-storage method:** To be evaluated and selected during T07 — Image Upload and Inspection Flow.
+- **Authentication implementation:** Remains open and requires a separate technical decision.
+- **AI model and framework:** To be evaluated after reviewing the available data and model requirements.
+- **Conversational AI approach or provider:** Not selected yet.
+- **Deployment and hosting:** Not selected yet.
+
+Decisions made during implementation must be documented in `docs/decisions.md` and reflected in this file when they affect the technology stack.
+
+## 5. Rejected or Deferred Choices
 
 ### Native Android Application
+
 Not selected for the first version. A responsive web application is preferred as the initial delivery format.
 
 ### IoT and Sensor Integration
+
 Deferred to a future stage. The first version will not depend on sensors or physical devices to measure soil moisture or control watering.
 
 ### Fixed Database or Deployment Platform
-No final choice has been made yet. These decisions will be based on project needs and technical evaluation.
+
+No final database or deployment platform has been selected. The database decision belongs to T03, while deployment will be evaluated separately according to project needs.
 
 ### Final AI Model and Framework
+
 No final model or framework has been selected. TensorFlow and PyTorch remain candidates until the available data and model requirements are evaluated.
 
-## 5. Technology Selection Principle
+### Automatic Image Matching
 
-Technology choices should support the project requirements, the available development time, and the ability to demonstrate a working first version. Unconfirmed tools and technologies must not be presented as already implemented.
+Not included in the MVP. The owner must select an existing plant record or create a new one before starting an inspection.
+
+## 6. Technology Selection Principle
+
+Technology choices should support the project requirements, the available development time, and the ability to demonstrate a working first version.
+
+The project should prioritize technologies that can be learned, implemented, tested, and demonstrated within the mentorship timeline.
+
+Unconfirmed tools and technologies must not be presented as already implemented. Any major technology or architecture change must be documented before it is treated as an approved project decision.

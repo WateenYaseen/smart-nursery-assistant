@@ -1,47 +1,90 @@
-# Smart Nursery Assistant
+# Smart Nursery Assistant 🌱
 
-An AI-powered web application that helps nursery owners monitor individual plants, understand visible plant problems, and access practical plant-care guidance.
+An AI-assisted web application designed to help nursery owners manage individual plant records, inspect plants using images, understand possible visible plant problems, and access practical plant-care guidance.
 
 ## Project Overview
 
-Smart Nursery Assistant is designed around a real nursery environment. It helps the owner keep plant records, inspect plants using images, review possible conditions, and receive care recommendations through an AI-powered assistant.
+Smart Nursery Assistant is designed around a real nursery environment.
 
-The application is designed primarily for mobile use while remaining responsive on other screen sizes.
+The application aims to help the nursery owner:
+
+- Register and manage individual plants.
+- Submit plant images for AI-assisted inspection.
+- Review possible visible plant conditions and symptoms.
+- Access plant-care information and recommendations.
+- Track inspection history and performed care actions.
+- Communicate with a conversational plant-care assistant.
+
+The application follows a mobile-first responsive web approach, with an Android smartphone browser as the primary access method.
 
 ## Main Features
 
-- **Plant Identification:** Suggests the common name of supported plants from uploaded images.
-- **Plant Condition Assessment:** Identifies possible visible problems, symptoms, or diseases, while communicating uncertainty.
-- **Plant Care Guidance:** Provides practical care recommendations, including watering guidance.
-- **Individual Plant Records:** Keeps a separate record for each plant, even when multiple plants belong to the same type.
-- **Inspection History:** Saves inspection results and related images for future reference.
-- **AI Care Assistant:** Allows the owner to ask plant-care questions in Arabic or English, with plant context when available.
-- **Care Action Tracking:** Records care actions only after the owner confirms that they were performed.
-- **Recommendations:** Organizes suggested next steps with reasons and priorities.
+- **Authentication:** Provides a login entry screen before accessing the main application.
+- **Plant Identification:** Supports common-name identification within evaluated plant categories.
+- **Plant Condition Assessment:** Identifies possible visible problems, symptoms, or diseases while communicating uncertainty.
+- **Plant Care Guidance:** Provides practical care recommendations, including qualitative watering guidance when supported.
+- **Individual Plant Records:** Maintains a separate record for each individual plant, even when multiple plants belong to the same species.
+- **Inspection History:** Stores inspection results and associated images for future reference.
+- **AI Care Assistant:** Allows the owner to ask plant-care questions in Arabic or English, using relevant plant context when available.
+- **Care Action Tracking:** Records care actions only after the owner confirms that they have been performed.
+- **Recommendations:** Suggests possible next steps and helps prioritize plants that may need attention.
+
+## Main Application Screens
+
+The application includes six main screens:
+
+1. Home Dashboard
+2. My Plants
+3. Add Plant
+4. Plant Details
+5. Plant Inspection / Results
+6. AI Assistant Chat
+
+A separate Login screen serves as the entry point before accessing the main application.
 
 ## Important Scope Decisions
 
 - The owner manually selects an existing plant record or creates a new one before starting an inspection.
-- The application does not automatically match uploaded photos to plant records.
-- Image-based results are guidance, not guaranteed diagnoses.
+- The application does not automatically match uploaded images to individual plant records.
+- Each individual plant maintains its own inspection and care history.
+- Image-based results are possible assessments, not guaranteed diagnoses.
+- The system communicates uncertainty when the available evidence is insufficient.
+- The inspection flow does not automatically initiate follow-up questions or request additional images.
 - Watering guidance is qualitative; the application does not measure actual soil moisture.
+- Recommendations remain suggestions until the owner confirms that an action has been performed.
 - IoT devices, sensors, and automatic irrigation are outside the current MVP scope.
-- Arabic is the primary interface language, with English as a secondary option.
+- Arabic is the primary interface language, with English supported as a secondary language.
 
 ## Technology and Implementation
 
-The project is currently in the design and development-planning stage. The technology stack and AI implementation details will be finalized as development progresses.
+The project is currently in the documentation, design, and development-planning stage.
 
-No trained AI model or completed application is claimed at this stage.
+The proposed application technologies include:
 
-## Current Status
+- **Frontend:** HTML, CSS, and JavaScript.
+- **Backend:** Python Flask.
+- **AI and Image Processing:** Python-based machine-learning libraries.
+- **Version Control:** Git and GitHub.
+- **Development Environment:** Local development environment.
+
+The database technology, image-storage method, authentication implementation, AI model, conversational AI approach, and deployment platform remain subject to evaluation and selection during their relevant development tasks.
+
+No unconfirmed technology should be treated as implemented or finalized.
+
+## Current Project Status
 
 - Project idea, target user, and MVP scope defined.
-- Task 03 documentation prepared and refined.
-- Six application screens designed in Canva.
-- Task 04 design documentation and development backlog prepared.
-- Ten development tickets organized in implementation order.
-- Next step: begin implementation with T01, T02, and T03, one ticket at a time.
+- Task 03 project documentation prepared and refined.
+- Initial data model and system architecture documented.
+- Six main application screens designed.
+- Login entry screen included in the UI design.
+- UI design documentation prepared with screen elements, actions, data sources, and interface states.
+- Visual design reference maintained in Figma.
+- Ten development tickets prepared and reviewed.
+- Initial application implementation has not started.
+- No final AI model has been selected or trained.
+
+**Next step:** Begin implementation with T01 — Application Structure, followed by T02 and T03, one ticket at a time.
 
 ## Documentation
 
@@ -50,7 +93,7 @@ Project documentation is available in the `docs/` folder:
 | File | Description |
 |---|---|
 | `brief.md` | Project overview and problem definition |
-| `plan.md` | Project plan and current development direction |
+| `plan.md` | Project plan and development direction |
 | `progress.md` | Completed work and next steps |
 | `research.md` | Research and supporting information |
 | `requirements.md` | Functional and non-functional requirements |
@@ -97,6 +140,16 @@ smart-nursery-assistant/
         └── T10-care-actions.md
 ```
 
+## Design Reference
+
+The visual UI design is maintained in Figma:
+
+**Smart Nursery Assistant — Arabic UI**
+
+https://www.figma.com/design/2PXRRxxj9GR4ARhafytOVl
+
 ## Project Status Note
 
-This repository contains the project's planning, design, requirements, and development backlog. Implementation will be documented as development tickets are completed.
+This repository currently contains the project's planning, requirements, design documentation, architecture, and development backlog.
+
+The application will be implemented incrementally through the documented development tickets. Project progress and technical decisions will be updated as implementation and testing proceed.

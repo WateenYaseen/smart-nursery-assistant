@@ -1,123 +1,222 @@
 # Smart Nursery Assistant — Application Screens
 
-**Status:** Updated after Task 04 UI Design and Backlog
+**Program:** IEEE WIE JS Mentorship Program 2026  
+**Track:** AI & Programming  
+**Status:** Updated after Task 04 UI Design and Backlog  
+**Last Updated:** 2026-12-10
 
 ## Overview
 
-The Smart Nursery Assistant MVP consists of six main application screens. The interface is designed to help the nursery owner manage individual plant records, inspect plants, review results, and communicate with an AI assistant.
+The Smart Nursery Assistant MVP includes one login entry screen followed by six main application screens.
 
-The application uses a mobile-first design with Arabic as the primary language and English as a secondary language.
+The login screen provides the entry point to the application. After successful authentication, the user can access the six main screens used to manage individual plant records, inspect plants, review results, and communicate with the AI assistant.
+
+The interface follows a mobile-first responsive design, with Arabic as the primary language, English as a secondary language, and right-to-left (RTL) support for Arabic.
+
+Each screen is intended to support four UI states:
+
+- **Empty:** No relevant content is available yet.
+- **Loading:** The application is processing or retrieving information.
+- **Error:** An operation failed or information could not be loaded.
+- **Full:** The screen displays its available content.
+
+These states describe the intended interface behavior. They do not imply that every state has already been implemented or designed as a separate Figma frame.
+
+## Entry Screen: Login
+
+Provides the initial entry point before the user accesses the main application.
+
+**Main elements:**
+
+- Application name and branding.
+- Login form.
+- Required credential fields.
+- Login action.
+- Validation and error feedback.
+
+**Main actions:**
+
+- Enter login credentials.
+- Submit the login form.
+- Access the main application after successful authentication.
+
+**Notes:**
+
+- The login screen is separate from the six main application screens.
+- The authentication implementation method has not yet been selected.
+- The presence of a login interface does not mean that authentication functionality has already been implemented.
 
 ## Screen 1: Home Dashboard
 
 The main screen provides an overview of the nursery and quick access to the application's main features.
 
 **Main elements:**
+
 - Welcome section.
 - Nursery overview.
 - Quick access to My Plants.
-- Recent activity or inspections.
+- Recent activity or inspections, when available.
 - Navigation to the main application sections.
 
 **Main actions:**
+
 - Open the plant collection.
 - Add a new plant.
 - Access the AI Assistant.
 
 ## Screen 2: My Plants
 
-Displays the plants saved in the user's nursery.
+Displays the individual plant records saved in the user's nursery.
 
 **Main elements:**
+
 - List or grid of saved plants.
-- Plant images and names.
-- Basic plant information.
-- Search or filtering options.
+- Plant images, when available.
+- Plant names.
+- Available basic plant information.
+- Search or filtering options, when implemented.
 
 **Main actions:**
+
 - View a plant's details.
 - Select a plant record.
 - Add a new plant.
 
-The user selects the plant record manually. The application does not automatically match uploaded photos to existing plant records.
+The owner selects the plant record manually. The application does not automatically match uploaded photos to existing plant records.
+
+Each individual plant has its own record, even when multiple plants have the same name.
 
 ## Screen 3: Add Plant
 
-Allows the user to create an individual plant record.
+Allows the owner to create an individual plant record.
 
 **Main elements:**
-- Plant image upload.
-- Plant name.
-- Plant type or category.
-- Optional notes.
+
+- Required plant name field.
+- Optional notes field.
+- Optional plant image selection or upload.
 
 **Main actions:**
-- Enter plant information.
-- Upload a plant image.
+
+- Enter the plant name.
+- Add optional notes.
+- Select or upload an optional image.
 - Save the plant record.
+
+**Behavior:**
+
+- The plant name must be validated before saving.
+- The image and notes are optional.
+- A plant record can be created without an image.
+- Saving creates a separate record for the individual plant.
+- The user can access the newly created plant record after saving.
+- Errors should be communicated without unnecessarily losing the entered information.
 
 ## Screen 4: Plant Details
 
 Displays the saved information for one selected plant.
 
 **Main elements:**
-- Plant image and name.
-- Plant information.
-- Care information.
-- Inspection history.
-- Previous care actions.
+
+- Plant name and unique record information.
+- Plant image, when available.
+- Saved notes.
+- Inspection history, when available.
+- Previous owner-confirmed care actions, when available.
+- Related recommendations, when available.
 
 **Main actions:**
+
 - Start a new inspection.
 - Review previous inspections.
 - Record a care action.
 - Open the AI Assistant with the selected plant context.
 
+The displayed information and history must belong to the selected plant record. Missing information should not be presented as if it were available.
+
 ## Screen 5: Plant Inspection / Results
 
-Allows the user to upload a photo of the selected plant and review the AI-generated inspection result.
+Allows the owner to upload a photo of a manually selected plant and review the available AI-assisted assessment.
 
 **Main elements:**
+
 - Selected plant information.
 - Image upload area.
 - Inspection progress.
-- Possible plant condition or disease results.
-- Care and watering recommendations.
+- Possible plant conditions or visible problems, when supported.
+- Supporting symptoms, when available.
+- Care and qualitative watering recommendations, when supported.
+- Assessment limitations or uncertainty.
 
 **Main actions:**
+
 - Upload a plant image.
 - Start an inspection.
 - Review the generated result.
-- Save the inspection to the plant's history.
+- Save the inspection to the selected plant's history.
 
-The results provide possible conditions and guidance, not a guaranteed medical or agricultural diagnosis. Watering recommendations are qualitative and are not based on actual soil sensor measurements.
+**Behavior and limitations:**
+
+- The owner selects the plant record before starting an inspection.
+- The application does not automatically match the uploaded image to a plant record.
+- Results describe possible conditions and guidance, not a guaranteed diagnosis.
+- Watering recommendations are qualitative and are not based on actual soil sensor measurements.
+- The application must communicate uncertainty when the available image or information is insufficient.
+- The owner decides whether to save the inspection result.
 
 ## Screen 6: AI Assistant Chat
 
 Provides a conversational interface for asking questions about plants and their care.
 
 **Main elements:**
+
 - Chat message area.
 - Message input.
 - Send action.
-- Selected plant context when available.
+- Selected plant context, when available.
+- Conversation loading and error feedback.
 
 **Main actions:**
+
 - Ask plant-care questions.
-- Discuss inspection results.
+- Discuss available inspection results.
 - Request watering and general care guidance.
-- Continue discussing a previously selected plant using its saved record and available history.
+- Continue discussing a previously selected plant using its available saved record and history.
+
+**Behavior and limitations:**
+
+- The assistant can be used with or without a selected plant.
+- When a plant is selected, the assistant should use its relevant available context.
+- The assistant should distinguish recorded information from AI-generated assessments and reference information.
+- The assistant must not automatically ask follow-up questions or request additional images.
+- The user may voluntarily continue the discussion by sending another message.
+- The conversational AI provider or implementation approach has not yet been selected.
 
 ## Navigation Summary
 
-The six screens are connected through the main application navigation and plant-specific actions.
+The login screen is the entry point to the application.
 
-The user can move from the Home Dashboard to My Plants, create a plant record, open its details, inspect it, review results, and access the AI Assistant.
+After successful authentication, the user accesses the six main screens through the application navigation and plant-specific actions.
+
+The main workflow is:
+
+1. Open the application and access the Login screen.
+2. Enter the application after successful authentication.
+3. Open the Home Dashboard.
+4. View the plant collection or create a new plant record.
+5. Open the details of an individual plant.
+6. Start an inspection for the selected plant.
+7. Review and save the inspection result when appropriate.
+8. Access the AI Assistant with the selected plant context when needed.
+9. Record care actions only after they have actually been performed and confirmed by the owner.
 
 ## Scope Limitations
 
 - No automatic photo matching between uploaded images and saved plant records.
 - No IoT sensors or automatic irrigation in the MVP.
+- No actual soil-moisture measurement from ordinary images.
 - No guaranteed disease diagnosis.
 - No automatic watering or treatment execution.
-- AI-generated recommendations are guidance for the user to review and confirm.
+- AI-generated recommendations are guidance for the owner to review and confirm.
+- Recommendations must not be treated as completed care actions without owner confirmation.
+- The authentication implementation and conversational AI approach remain open technical decisions.
