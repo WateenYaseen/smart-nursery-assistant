@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% set active_nav = 'plants' %}
+
+{% block title %}النبتة غير موجودة | مشتلك الذكي{% endblock %}
+
+{% block content %}
+    <section class="card" aria-labelledby="not-found-title">
+        <h1 id="not-found-title">لم يتم العثور على النبتة</h1>
+        <p>قد يكون رقم السجل غير صحيح أو أن النبتة لم تعد متاحة.</p>
+        <a class="button" href="{{ url_for('my_plants') }}">العودة إلى نباتاتي</a>
+    </section>
+{% endblock %}

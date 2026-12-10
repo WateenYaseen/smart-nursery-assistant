@@ -22,14 +22,21 @@
   - Completed T02 — Main Navigation and Routes.
   - Implemented the consistent three-item Arabic RTL main navigation: الرئيسية, نباتاتي, and المساعد, with the active item highlighted.
   - Implemented all seven routes: `/`, `/home`, `/plants`, `/assistant`, `/plants/add`, `/plants/<int:plant_id>`, and `/plants/<int:plant_id>/inspection`.
-  - Added demo plant ID `1` to demonstrate navigation to Plant Details and Inspection / Results; no plant data is persisted.
+  - Used demo plant ID `1` for T02 navigation; T03 replaced it with saved plant records.
   - Successfully tested the routes and navigation with Flask's test client and manually tested them in the browser.
+  - Completed T03 — Plant Data Model and Storage.
+  - Selected SQLite using Python's built-in `sqlite3` module; no additional database package was installed.
+  - Implemented the Plant table with a unique ID, required name, generated registration timestamp, optional notes, and nullable image reference.
+  - Implemented plant creation, list retrieval, and get-by-ID operations, and connected Add Plant, My Plants, and Plant Details to saved records.
+  - Replaced the T02 demo plant link with actual saved plant records and added an Arabic 404 page for missing plant IDs.
+  - Passed all 8 automated T03 tests for creation, retrieval, persistence, duplicate names, optional fields, plant-list behavior, missing IDs, and the one-table schema.
+  - Manually tested the T03 plant creation and retrieval flow in the browser.
 
 - **Doing:**
   - None.
 
 - **Next:**
-  1. Start T03 — Plant Data Model and Storage.
+  1. Start T04 — Add Plant Screen.
   2. Proceed through the remaining tickets in the documented order, reviewing each completed ticket before moving to the next.
 
 - **Blocked:** None.
@@ -39,12 +46,13 @@
 - The initial application foundation has been implemented and tested locally.
 - T02 navigation and routes have been implemented and tested with Flask's test client and manually in the browser.
 - The main navigation contains Home, My Plants, and Assistant in Arabic RTL, with the current section highlighted.
-- All seven Login, main, and action routes are implemented. The demo plant ID `1` is navigation-only and is not stored.
+- All seven Login, main, and action routes are implemented. T03 replaced the T02 demo plant ID with database-generated plant records.
 - The current Login flow is a demonstration only; real authentication has not been implemented.
 - Routes are not protected and can be opened directly; authentication and access control are outside T02.
 - The Home screen is a basic starting point and does not yet include the full dashboard functionality.
 - Python 3.14.11 and Flask 3.1.3 are installed in the project virtual environment.
-- No database technology has been finalized or implemented.
+- SQLite has been selected and implemented for the initial Plant table.
+- T03 passed all 8 automated tests and the manual browser test.
 - No image-storage method has been finalized or implemented.
 - No AI model has been selected, trained, or integrated.
 - No deployment or hosting platform has been finalized.
@@ -53,7 +61,7 @@
 
 - The Login screen is the application entry screen, followed by the six main application screens.
 - The six main screens remain Home Dashboard, My Plants, Add Plant, Plant Details, Plant Inspection / Results, and AI Assistant Chat.
-- Database selection is scheduled for T03.
+- The initial Plant data is stored in the ignored local SQLite database; related entity tables are deferred to their tickets.
 - Image-storage selection is scheduled for T07.
 - Development follows the one-ticket-at-a-time workflow.
 - The virtual environment is local to the project and should not be committed to GitHub.

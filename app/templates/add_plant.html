@@ -6,7 +6,26 @@
 {% block content %}
     <section class="card" aria-labelledby="add-plant-title">
         <h1 id="add-plant-title">إضافة نبتة</h1>
-        <p>هذه صفحة وصول مبدئية. إدخال بيانات النباتات وحفظها غير مفعّل في T02.</p>
+        <p>أدخل اسم النبتة. يمكن إضافة ملاحظات اختيارية.</p>
+
+        {% if error %}
+            <p class="form-error" role="alert">{{ error }}</p>
+        {% endif %}
+
+        <form method="post" action="{{ url_for('add_plant') }}">
+            <div class="form-field">
+                <label for="name">اسم النبتة</label>
+                <input id="name" name="name" type="text" value="{{ name_value }}" required>
+            </div>
+
+            <div class="form-field">
+                <label for="notes">ملاحظات (اختياري)</label>
+                <textarea id="notes" name="notes" rows="4">{{ notes_value }}</textarea>
+            </div>
+
+            <button class="button" type="submit">حفظ النبتة</button>
+        </form>
+
         <a class="button button-secondary" href="{{ url_for('my_plants') }}">العودة إلى نباتاتي</a>
     </section>
 {% endblock %}

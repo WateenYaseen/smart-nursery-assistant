@@ -1,13 +1,13 @@
 # Smart Nursery Assistant — Data Model
 
-**Program:** IEEE WIE JS Mentorship Program 2026  
-**Track:** AI & Programming  
-**Status:** Conceptual Data Model  
+**Program:** IEEE WIE JS Mentorship Program 2026
+**Track:** AI & Programming
+**Status:** Conceptual model; Plant storage implemented in T03
 **Last Updated:** 2026-12-10
 
 This document describes the main information the Smart Nursery Assistant needs to store and how the information is related.
 
-It defines the conceptual data structure only. It does not define database tables, SQL statements, ORM models, or migrations. The final implementation structure will depend on the database selected during T03.
+The model describes the planned application data. T03 implements only the initial Plant table; the related entities below remain conceptual until their assigned tickets.
 
 ## 1. Plant
 
@@ -15,11 +15,11 @@ Represents one individual plant registered by the owner.
 
 **Fields:**
 
-- **Plant ID:** Unique identifier for the individual plant.
-- **Plant Name:** Name entered by the owner when registering the plant.
-- **Registration Date:** Date and time the plant was added.
-- **Notes:** Optional additional information entered by the owner.
-- **Plant Image Reference:** Optional reference to the plant's stored image.
+- **`id`:** Automatically generated unique integer primary key for the individual plant.
+- **`name`:** Required owner-entered plant name/common name. It is not unique; each individual plant receives a separate ID.
+- **`registered_at`:** Automatically generated registration date and time, stored by SQLite in UTC.
+- **`notes`:** Optional nullable text entered by the owner.
+- **`image_reference`:** Optional nullable text reference. T03 does not upload or store image files; image handling is deferred to T07.
 
 **Relationships:**
 
@@ -33,6 +33,8 @@ Each individual plant must have its own record, even if several plants have the 
 The owner selects an existing plant or creates a new record before starting an inspection. The system does not automatically match uploaded images to individual plant records in the first version.
 
 A plant record can be created without an image or notes.
+
+T03 creates a database table only for Plant. The relationships above describe future records and do not create additional tables in this ticket.
 
 ## 2. Inspection
 
@@ -259,6 +261,6 @@ The model supports the planned application screens:
 
 The model does not require IoT sensor records, automatic irrigation data, employee management, inventory, sales, or accounting features in the first version.
 
-The final database technology, image-storage method, authentication implementation, AI model, and detailed implementation structure have not yet been selected.
+SQLite is selected for initial plant-record storage in T03. The image-storage method, authentication implementation, AI model, and detailed implementation structure remain open for their relevant tickets.
 
-The database technology will be evaluated and selected during T03. The image-storage method will be evaluated and selected during T07. Other open decisions will be documented when they are evaluated and approved.
+The image-storage method will be evaluated and selected during T07. Other open decisions will be documented when they are evaluated and approved.

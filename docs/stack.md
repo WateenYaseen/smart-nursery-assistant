@@ -1,8 +1,8 @@
 # Smart Nursery Assistant — Technology Stack
 
-**Program:** IEEE WIE JS Mentorship Program 2026  
-**Track:** AI & Programming  
-**Status:** Proposed technology choices  
+**Program:** IEEE WIE JS Mentorship Program 2026
+**Track:** AI & Programming
+**Status:** Initial plant-record storage selected; remaining technology choices proposed
 **Last Updated:** 2026-12-10
 
 ## 1. Application Type
@@ -23,13 +23,13 @@ The application will include a login entry screen before the six main applicatio
 | Backend | Python with Flask | Handle application requests and connect system components |
 | AI and Computer Vision | Python with suitable machine-learning libraries | Process images and assess supported plant categories |
 | Model Framework | TensorFlow or PyTorch — to be evaluated | Train and run the selected AI model |
-| Data Storage | Database — not selected yet | Store plant records, inspections, care actions, recommendations, and related application data |
+| Data Storage | SQLite using Python's built-in `sqlite3` module | Store initial plant records without an additional database package |
 | Image Storage | To be selected during T07 | Store plant images and inspection images |
 | Authentication | Implementation method not selected yet | Support access through the login entry screen |
 | Version Control | Git and GitHub | Track project changes and maintain the repository |
 | Development Environment | Local development environment | Build and test the application |
 
-The frontend and backend technologies are proposed choices. Other technology decisions will be made during development when the relevant requirements and implementation needs are evaluated.
+The frontend and backend technologies are proposed choices. SQLite is selected for the initial Plant table in T03. Other technology decisions will be made during development when the relevant requirements and implementation needs are evaluated.
 
 ## 3. Data Sources
 
@@ -54,7 +54,7 @@ No dataset or trained AI model is currently considered finalized or implemented.
 
 The following decisions are assigned to specific development stages:
 
-- **Database technology:** To be evaluated and selected during T03 — Plant Data Model and Storage.
+- **Database technology:** SQLite using Python's built-in `sqlite3` module was selected in T03 for the initial Plant table.
 - **Image-storage method:** To be evaluated and selected during T07 — Image Upload and Inspection Flow.
 - **Authentication implementation:** Remains open and requires a separate technical decision.
 - **AI model and framework:** To be evaluated after reviewing the available data and model requirements.
@@ -73,9 +73,9 @@ Not selected for the first version. A responsive web application is preferred as
 
 Deferred to a future stage. The first version will not depend on sensors or physical devices to measure soil moisture or control watering.
 
-### Fixed Database or Deployment Platform
+### Deployment Platform
 
-No final database or deployment platform has been selected. The database decision belongs to T03, while deployment will be evaluated separately according to project needs.
+No deployment platform has been selected. Deployment will be evaluated separately according to project needs. Future database changes, if needed, will be assessed against the application requirements.
 
 ### Final AI Model and Framework
 

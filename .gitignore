@@ -8,3 +8,6 @@ __pycache__/
 
 # Environment variables
 .env
+
+# Local SQLite application database
+/instance/nursery.db

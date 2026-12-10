@@ -5,12 +5,23 @@
 
 {% block content %}
     <section class="card" aria-labelledby="plant-details-title">
-        <p class="eyebrow">صفحة تجريبية للتنقل — معرّف النبتة: {{ plant_id }}</p>
-        <h1 id="plant-details-title">تفاصيل النبتة</h1>
-        <p>لا يتم تحميل سجل نبات أو حفظ بيانات في هذه الصفحة.</p>
-        <div class="action-list">
-            <a class="button" href="{{ url_for('plant_inspection', plant_id=plant_id) }}">بدء فحص تجريبي</a>
-            <a class="button button-secondary" href="{{ url_for('my_plants') }}">العودة إلى نباتاتي</a>
-        </div>
+        <h1 id="plant-details-title">{{ plant['name'] }}</h1>
+        <dl class="plant-details-list">
+            <div>
+                <dt>رقم السجل</dt>
+                <dd>{{ plant['id'] }}</dd>
+            </div>
+            <div>
+                <dt>تاريخ التسجيل</dt>
+                <dd>{{ plant['registered_at'] }}</dd>
+            </div>
+            {% if plant['notes'] %}
+                <div>
+                    <dt>ملاحظات</dt>
+                    <dd>{{ plant['notes'] }}</dd>
+                </div>
+            {% endif %}
+        </dl>
+        <a class="button button-secondary" href="{{ url_for('my_plants') }}">العودة إلى نباتاتي</a>
     </section>
 {% endblock %}

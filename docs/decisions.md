@@ -1,8 +1,8 @@
 # Smart Nursery Assistant — Decision Log
 
-**Program:** IEEE WIE JS Mentorship Program 2026  
-**Track:** AI & Programming  
-**Last Updated:** 2026-12-10  
+**Program:** IEEE WIE JS Mentorship Program 2026
+**Track:** AI & Programming
+**Last Updated:** 2026-12-10
 **Update:** Documentation Alignment Before Initial Implementation
 
 This document records the confirmed project decisions, design choices, rejected ideas, deferred features, and remaining open decisions for Smart Nursery Assistant.
@@ -197,12 +197,12 @@ The authentication implementation method has not yet been selected. The Login in
 
 **Reason:** These tasks establish the foundation required for the remaining application features.
 
-### D32. Database Selection During T03
-**Decision:** The database technology will be evaluated and selected during T03 — Plant Data Model and Storage.
+### D32. SQLite for Initial Plant Records
+**Decision:** Use SQLite through Python's built-in `sqlite3` module for the initial Plant table. No additional database package or paid service is required.
 
-The selected technology and the reason for choosing it must be documented in `docs/stack.md` and this decision log.
+The database contains only Plant records in T03. Inspection, care-action, recommendation, conversation, message, and knowledge data remain conceptual until their related tickets. Image-file storage remains assigned to T07.
 
-**Reason:** The application needs a consistent storage solution for individual plant records before implementing the plant-management features.
+**Reason:** SQLite provides persistent local storage for the current single-owner Flask MVP with a small implementation footprint and no additional database package.
 
 ### D33. Image-Storage Selection During T07
 **Decision:** The image-storage method will be evaluated and selected during T07 — Image Upload and Inspection Flow.
@@ -210,6 +210,13 @@ The selected technology and the reason for choosing it must be documented in `do
 The selected method must support the shared image-handling requirements for plant images and inspection images. The choice and its reason must be documented in `docs/stack.md` and this decision log.
 
 **Reason:** Plant registration and image-based inspection both depend on a consistent way to store and retrieve images.
+
+### D34. T03 Plant Record Fields
+**Decision:** The initial Plant table contains `id` (generated integer primary key), required `name` (not unique), generated `registered_at` (UTC date and time), nullable `notes`, and nullable `image_reference`.
+
+Each individual plant receives a separate ID and record, including plants with the same name. The image reference is metadata only; T03 does not upload or store image files.
+
+**Reason:** These fields meet the T03 plant-record requirements while keeping image handling and related record types within their assigned tickets.
 
 ## 4. Rejected or Deferred Ideas
 
@@ -258,7 +265,7 @@ The following decisions have not yet been finalized:
 - Dataset suitability, label quality, licensing, and coverage.
 - Final AI model and model framework.
 - Conversational AI implementation approach and provider.
-- Database technology, to be evaluated and selected during T03.
+- Database migration or replacement needs, if future requirements exceed the initial SQLite plant-record storage.
 - Image-storage method, to be evaluated and selected during T07.
 - Authentication implementation method.
 - Model deployment method.
@@ -283,10 +290,10 @@ At the time of this update:
 - The system architecture has been updated to include the authentication component and Login flow.
 - Ten development tickets have been prepared under `docs/tickets/`.
 - The tickets and project documentation have been reviewed for consistency.
-- The initial application implementation has not started.
-- No final database or image-storage method has been selected.
+- The Flask application foundation and T01–T02 navigation have been implemented.
+- T03 implemented SQLite storage for the initial Plant table; image storage remains assigned to T07.
 - No authentication implementation method has been selected.
 - No final AI model has been selected or trained.
-- No complete application implementation has been completed yet.
+- The full application and its later-ticket features are not yet complete.
 
 This decision log will be updated whenever a major project decision changes or a previously open decision is finalized.
