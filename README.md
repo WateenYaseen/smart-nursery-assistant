@@ -57,19 +57,44 @@ A separate Login screen serves as the entry point before accessing the main appl
 
 ## Technology and Implementation
 
-The project is currently in the documentation, design, and development-planning stage.
-
-The proposed application technologies include:
+The application foundation uses the following technologies:
 
 - **Frontend:** HTML, CSS, and JavaScript.
-- **Backend:** Python Flask.
+- **Backend:** Python and Flask.
 - **AI and Image Processing:** Python-based machine-learning libraries.
 - **Version Control:** Git and GitHub.
-- **Development Environment:** Local development environment.
 
 The database technology, image-storage method, authentication implementation, AI model, conversational AI approach, and deployment platform remain subject to evaluation and selection during their relevant development tasks.
 
 No unconfirmed technology should be treated as implemented or finalized.
+
+## Local Setup and Run
+
+Prerequisites: Python and pip.
+
+From the project root, create and activate a virtual environment, install Flask, and run the application:
+
+```bash
+python -m venv .venv
+```
+
+On Windows PowerShell:
+
+```powershell
+.venv\Scripts\Activate.ps1
+python -m pip install Flask
+python run.py
+```
+
+On macOS or Linux:
+
+```bash
+source .venv/bin/activate
+python -m pip install Flask
+python run.py
+```
+
+Open the local address printed by Flask in a browser. The Login screen is the entry point. Its continue action opens the basic Home screen as a demonstration; authentication is not implemented.
 
 ## Current Project Status
 
@@ -81,10 +106,10 @@ No unconfirmed technology should be treated as implemented or finalized.
 - UI design documentation prepared with screen elements, actions, data sources, and interface states.
 - Visual design reference maintained in Figma.
 - Ten development tickets prepared and reviewed.
-- Initial application implementation has not started.
+- T01 application foundation implemented: Flask entry points, Arabic RTL Login and Home screens, shared template partial, responsive styles, and local run instructions.
 - No final AI model has been selected or trained.
 
-**Next step:** Begin implementation with T01 — Application Structure, followed by T02 and T03, one ticket at a time.
+**Next step:** Continue with T02 — Navigation and Routes, followed by T03, one ticket at a time.
 
 ## Documentation
 
@@ -111,7 +136,18 @@ Project documentation is available in the `docs/` folder:
 
 ```text
 smart-nursery-assistant/
+├── run.py
 ├── README.md
+├── app/
+│   ├── __init__.py
+│   ├── templates/
+│   │   ├── index.html
+│   │   ├── home.html
+│   │   └── components/
+│   │       └── _header.html
+│   └── static/
+│       ├── css/style.css
+│       └── js/main.js
 └── docs/
     ├── architecture.md
     ├── brief.md
@@ -150,6 +186,6 @@ https://www.figma.com/design/2PXRRxxj9GR4ARhafytOVl
 
 ## Project Status Note
 
-This repository currently contains the project's planning, requirements, design documentation, architecture, and development backlog.
+This repository contains the project's planning, requirements, design documentation, architecture, development backlog, and the initial Flask application foundation.
 
-The application will be implemented incrementally through the documented development tickets. Project progress and technical decisions will be updated as implementation and testing proceed.
+The application will continue to be implemented incrementally through the documented development tickets. Project progress and technical decisions will be updated as implementation and testing proceed.

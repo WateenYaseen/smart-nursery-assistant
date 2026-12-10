@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#fbeee6">
+    <title>الرئيسية | مشتلك الذكي</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        {% include 'components/_header.html' %}
+    </header>
+
+    <main>
+        <section class="card home-card" aria-labelledby="home-title">
+            <p class="eyebrow">لوحة البداية</p>
+            <h1 id="home-title">أهلاً بك في مشتلك الذكي</h1>
+            <p>هذه الصفحة الرئيسية الأساسية، وستكون نقطة البداية لإدارة نباتاتك.</p>
+            <a class="button button-secondary" href="{{ url_for('login') }}">العودة إلى تسجيل الدخول</a>
+        </section>
+    </main>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>مشتلك الذكي | Smart Nursery Assistant</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        {% include 'components/_header.html' %}
+    </header>
+
+    <main>
+        <section class="card login-card" aria-labelledby="login-title">
+            <h1 id="login-title">تسجيل الدخول</h1>
+            <p>مرحباً بك في مشتلك الذكي</p>
+
+            <form id="login-form" data-next-url="{{ url_for('home') }}" aria-describedby="login-note">
+                <div class="form-field">
+                    <label for="email">البريد الإلكتروني</label>
+                    <input id="email" name="email" type="email" autocomplete="username" required>
+                </div>
+
+                <div class="form-field">
+                    <label for="password">كلمة المرور</label>
+                    <input id="password" name="password" type="password" autocomplete="current-password" required>
+                </div>
+
+                <button class="button" type="submit">متابعة (عرض تجريبي)</button>
+            </form>
+            <p class="form-note" id="login-note">تسجيل الدخول الفعلي غير مفعّل في هذه النسخة.</p>
+        </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
