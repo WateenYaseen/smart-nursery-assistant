@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% set active_nav = 'plants' %}
+
+{% block title %}إضافة نبتة | مشتلك الذكي{% endblock %}
+
+{% block content %}
+    <section class="card" aria-labelledby="add-plant-title">
+        <h1 id="add-plant-title">إضافة نبتة</h1>
+        <p>هذه صفحة وصول مبدئية. إدخال بيانات النباتات وحفظها غير مفعّل في T02.</p>
+        <a class="button button-secondary" href="{{ url_for('my_plants') }}">العودة إلى نباتاتي</a>
+    </section>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% set active_nav = 'plants' %}
+
+{% block title %}الفحص والنتائج | مشتلك الذكي{% endblock %}
+
+{% block content %}
+    <section class="card" aria-labelledby="inspection-title">
+        <p class="eyebrow">مسار تجريبي — معرّف النبتة: {{ plant_id }}</p>
+        <h1 id="inspection-title">فحص النبتة والنتائج</h1>
+        <p>هذه صفحة وصول مبدئية. رفع الصور وتحليلها وعرض نتائج فعلية غير مفعّل في T02.</p>
+        <a class="button button-secondary" href="{{ url_for('plant_details', plant_id=plant_id) }}">العودة إلى تفاصيل النبتة</a>
+    </section>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% set active_nav = 'plants' %}
+
+{% block title %}تفاصيل النبتة | مشتلك الذكي{% endblock %}
+
+{% block content %}
+    <section class="card" aria-labelledby="plant-details-title">
+        <p class="eyebrow">صفحة تجريبية للتنقل — معرّف النبتة: {{ plant_id }}</p>
+        <h1 id="plant-details-title">تفاصيل النبتة</h1>
+        <p>لا يتم تحميل سجل نبات أو حفظ بيانات في هذه الصفحة.</p>
+        <div class="action-list">
+            <a class="button" href="{{ url_for('plant_inspection', plant_id=plant_id) }}">بدء فحص تجريبي</a>
+            <a class="button button-secondary" href="{{ url_for('my_plants') }}">العودة إلى نباتاتي</a>
+        </div>
+    </section>
+{% endblock %}

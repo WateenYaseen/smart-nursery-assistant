@@ -96,6 +96,20 @@ python run.py
 
 Open the local address printed by Flask in a browser. The Login screen is the entry point. Its continue action opens the basic Home screen as a demonstration; authentication is not implemented.
 
+### T02 Route Map
+
+| Route | Screen | Access |
+|---|---|---|
+| `/` | Login | Entry point |
+| `/home` | Home | Main navigation |
+| `/plants` | My Plants | Main navigation |
+| `/assistant` | Assistant | Main navigation |
+| `/plants/add` | Add Plant | Home and My Plants actions |
+| `/plants/1` | Plant Details | Demo plant action from My Plants |
+| `/plants/1/inspection` | Inspection / Results | Action from Plant Details |
+
+The main navigation contains only Home, My Plants, and Assistant. The plant ID `1` is a navigation example, not a saved plant record. Routes are currently unprotected and can be opened directly; authentication and access control are not implemented.
+
 ## Current Project Status
 
 - Project idea, target user, and MVP scope defined.
@@ -107,9 +121,10 @@ Open the local address printed by Flask in a browser. The Login screen is the en
 - Visual design reference maintained in Figma.
 - Ten development tickets prepared and reviewed.
 - T01 application foundation implemented: Flask entry points, Arabic RTL Login and Home screens, shared template partial, responsive styles, and local run instructions.
+- T02 navigation foundation implemented with main and action routes, shared Arabic RTL navigation, and placeholder screens; routes are not protected and no plant data is persisted.
 - No final AI model has been selected or trained.
 
-**Next step:** Continue with T02 — Navigation and Routes, followed by T03, one ticket at a time.
+**Next step:** Continue with T03 — Plant Data Model and Storage, one ticket at a time.
 
 ## Documentation
 
@@ -143,8 +158,15 @@ smart-nursery-assistant/
 │   ├── templates/
 │   │   ├── index.html
 │   │   ├── home.html
+│   │   ├── base.html
+│   │   ├── my_plants.html
+│   │   ├── assistant.html
+│   │   ├── add_plant.html
+│   │   ├── plant_details.html
+│   │   ├── inspection.html
 │   │   └── components/
-│   │       └── _header.html
+│   │       ├── _header.html
+│   │       └── _main_nav.html
 │   └── static/
 │       ├── css/style.css
 │       └── js/main.js
