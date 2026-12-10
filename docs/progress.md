@@ -31,12 +31,16 @@
   - Replaced the T02 demo plant link with actual saved plant records and added an Arabic 404 page for missing plant IDs.
   - Passed all 8 automated T03 tests for creation, retrieval, persistence, duplicate names, optional fields, plant-list behavior, missing IDs, and the one-table schema.
   - Manually tested the T03 plant creation and retrieval flow in the browser.
+  - Completed T04 — Add Plant Screen.
+  - Added an accessible Arabic RTL image-selection placeholder; image uploading and storage remain deferred to T07.
+  - Added a success confirmation linking the completed save to the new plant's details, plus clear save-error feedback that preserves entered values.
+  - Passed all 13 automated tests, including focused T04 checks for the image placeholder/reference, validation, save errors, and success flow.
 
 - **Doing:**
   - None.
 
 - **Next:**
-  1. Start T04 — Add Plant Screen.
+  1. Start T05 — My Plants Screen.
   2. Proceed through the remaining tickets in the documented order, reviewing each completed ticket before moving to the next.
 
 - **Blocked:** None.
@@ -53,6 +57,7 @@
 - Python 3.14.11 and Flask 3.1.3 are installed in the project virtual environment.
 - SQLite has been selected and implemented for the initial Plant table.
 - T03 passed all 8 automated tests and the manual browser test.
+- T04 Add Plant screen is implemented and passed all 13 automated tests; no manual browser check has been recorded.
 - No image-storage method has been finalized or implemented.
 - No AI model has been selected, trained, or integrated.
 - No deployment or hosting platform has been finalized.

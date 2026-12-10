@@ -6,21 +6,32 @@
 {% block content %}
     <section class="card" aria-labelledby="add-plant-title">
         <h1 id="add-plant-title">إضافة نبتة</h1>
-        <p>أدخل اسم النبتة. يمكن إضافة ملاحظات اختيارية.</p>
+        <p>أدخل اسم النبتة. يمكنك إضافة ملاحظات اختيارية.</p>
 
         {% if error %}
             <p class="form-error" role="alert">{{ error }}</p>
         {% endif %}
 
-        <form method="post" action="{{ url_for('add_plant') }}">
+        <form id="add-plant-form" method="post" action="{{ url_for('add_plant') }}">
             <div class="form-field">
                 <label for="name">اسم النبتة</label>
-                <input id="name" name="name" type="text" value="{{ name_value }}" required>
+                <input id="name" name="name" type="text" value="{{ name_value }}" autocomplete="off" required>
             </div>
 
             <div class="form-field">
                 <label for="notes">ملاحظات (اختياري)</label>
                 <textarea id="notes" name="notes" rows="4">{{ notes_value }}</textarea>
+            </div>
+
+            <div class="form-field">
+                <label for="plant-image">صورة النبتة (اختياري)</label>
+                <div class="image-placeholder">
+                    <input id="plant-image" type="file" accept="image/*" disabled aria-describedby="plant-image-note">
+                    <p id="plant-image-note" class="form-note">إضافة الصور ستكون متاحة لاحقًا. لن يتم رفع صورة أو حفظها الآن.</p>
+                    {% if image_reference %}
+                        <p class="image-reference">مرجع الصورة: <code>{{ image_reference }}</code></p>
+                    {% endif %}
+                </div>
             </div>
 
             <button class="button" type="submit">حفظ النبتة</button>

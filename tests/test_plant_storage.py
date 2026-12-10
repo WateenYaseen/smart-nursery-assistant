@@ -3,7 +3,9 @@ import sqlite3
 import tempfile
 import unittest
 from contextlib import closing
+from unittest.mock import patch
 
+import app as app_module
 from app import create_app
 from app.plant_store import create_plant, get_plant, list_plants
 
@@ -79,15 +81,87 @@ class PlantStorageTests(unittest.TestCase):
         self.assertIn("لافندر".encode(), plants_response.data)
         self.assertIn("في الشرفة".encode(), plants_response.data)
 
+    def test_add_form_has_optional_image_placeholder_without_upload(self):
+        response = self.client.get("/plants/add")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('id="plant-image"'.encode(), response.data)
+        self.assertIn(b'type="file"', response.data)
+        self.assertIn(b"disabled", response.data)
+        self.assertIn("لن يتم رفع صورة أو حفظها الآن".encode(), response.data)
+
+    def test_add_form_loads_duplicate_submission_guard(self):
+        response = self.client.get("/plants/add")
+        script_response = self.client.get("/static/js/main.js")
+
+        self.assertIn(b'id="add-plant-form"', response.data)
+        self.assertIn(b"/static/js/main.js", response.data)
+        self.assertEqual(script_response.status_code, 200)
+        self.assertIn(b"submissionStarted", script_response.data)
+        self.assertIn("جارٍ الحفظ...".encode(), script_response.data)
+        self.assertIn(b"submitButton.disabled = true", script_response.data)
+        script_response.close()
+
+    def test_successful_add_shows_confirmation_and_details_link(self):
+        response = self.client.post(
+            "/plants/add",
+            data={"name": "أوركيد", "notes": "داخل المنزل"},
+        )
+
+        self.assertEqual(response.status_code, 302)
+        details_path = response.headers["Location"]
+        self.assertRegex(details_path, r"^/plants/\d+\?created=1$")
+        details_response = self.client.get(details_path)
+        self.assertEqual(details_response.status_code, 200)
+        self.assertIn("تم حفظ النبتة بنجاح".encode(), details_response.data)
+        self.assertIn("أوركيد".encode(), details_response.data)
+
+    def test_plant_details_displays_image_reference_when_available(self):
+        with self.app.app_context():
+            plant = create_plant("زهرة", image_reference="images/flower.jpg")
+
+        response = self.client.get(f"/plants/{plant['id']}")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("مرجع الصورة".encode(), response.data)
+        self.assertIn(b"images/flower.jpg", response.data)
+
     def test_blank_name_is_rejected_without_creating_a_record(self):
         response = self.client.post(
-            "/plants/add", data={"name": "   ", "notes": ""}
+            "/plants/add",
+            data={"name": "   ", "notes": "ملاحظة محفوظة"},
         )
 
         self.assertEqual(response.status_code, 400)
         self.assertIn("يرجى إدخال اسم النبتة".encode(), response.data)
+        self.assertIn('value="   "'.encode(), response.data)
+        self.assertIn("ملاحظة محفوظة".encode(), response.data)
+        self.assertIn(
+            '<button class="button" type="submit">حفظ النبتة</button>'.encode(),
+            response.data,
+        )
         with self.app.app_context():
             self.assertEqual(list_plants(), [])
+
+    def test_storage_error_is_clear_and_preserves_entered_values(self):
+        with patch.object(
+            app_module,
+            "create_plant",
+            side_effect=sqlite3.OperationalError("database unavailable"),
+        ):
+            response = self.client.post(
+                "/plants/add",
+                data={"name": "نبتة تجريبية", "notes": "ملاحظة محفوظة"},
+            )
+
+        self.assertEqual(response.status_code, 500)
+        self.assertIn("تعذر حفظ النبتة".encode(), response.data)
+        self.assertIn('value="نبتة تجريبية"'.encode(), response.data)
+        self.assertIn("ملاحظة محفوظة".encode(), response.data)
+        self.assertIn(
+            '<button class="button" type="submit">حفظ النبتة</button>'.encode(),
+            response.data,
+        )
 
     def test_missing_plant_ids_return_arabic_404(self):
         for path in ("/plants/999", "/plants/999/inspection"):

@@ -6,6 +6,12 @@
 {% block content %}
     <section class="card" aria-labelledby="plant-details-title">
         <h1 id="plant-details-title">{{ plant['name'] }}</h1>
+        {% if plant_created %}
+            <p class="form-success" role="status">تم حفظ النبتة بنجاح. يمكنك مراجعة سجلها هنا.</p>
+        {% endif %}
+        {% if plant['image_reference'] %}
+            <p class="image-reference">مرجع الصورة: <code>{{ plant['image_reference'] }}</code></p>
+        {% endif %}
         <dl class="plant-details-list">
             <div>
                 <dt>رقم السجل</dt>

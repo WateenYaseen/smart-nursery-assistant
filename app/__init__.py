@@ -1,5 +1,6 @@
 
 import os
+import sqlite3
 
 from flask import Flask, abort, redirect, render_template, request, url_for
 
@@ -46,7 +47,16 @@ def create_app(test_config=None):
                     name_value=name,
                     notes_value=request.form.get("notes", ""),
                 ), 400
-            return redirect(url_for("plant_details", plant_id=plant["id"]))
+            except sqlite3.Error:
+                return render_template(
+                    "add_plant.html",
+                    error="تعذر حفظ النبتة. يرجى المحاولة مرة أخرى.",
+                    name_value=name,
+                    notes_value=request.form.get("notes", ""),
+                ), 500
+            return redirect(
+                url_for("plant_details", plant_id=plant["id"], created=1)
+            )
 
         return render_template("add_plant.html", name_value="", notes_value="")
 
@@ -55,7 +65,11 @@ def create_app(test_config=None):
         plant = get_plant(plant_id)
         if plant is None:
             abort(404)
-        return render_template("plant_details.html", plant=plant)
+        return render_template(
+            "plant_details.html",
+            plant=plant,
+            plant_created=request.args.get("created") == "1",
+        )
 
     @app.route("/plants/<int:plant_id>/inspection")
     def plant_inspection(plant_id):

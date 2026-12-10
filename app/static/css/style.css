@@ -108,6 +108,41 @@ textarea {
     resize: vertical;
 }
 
+input[type="file"] {
+    min-height: auto;
+    padding: 12px;
+    border-style: dashed;
+    background: #f7faf7;
+}
+
+input[type="file"]:disabled {
+    color: #59685d;
+    cursor: not-allowed;
+}
+
+.image-placeholder {
+    padding: 14px;
+    border: 1px dashed #b9c8bd;
+    border-radius: 12px;
+    background: #f7faf7;
+}
+
+.image-placeholder .form-note {
+    margin: 10px 0 0;
+}
+
+.image-reference {
+    margin: 12px 0;
+    color: #59685d;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.image-reference code {
+    direction: ltr;
+    unicode-bidi: isolate;
+}
+
 input:focus-visible,
 textarea:focus-visible,
 a:focus-visible,
@@ -148,6 +183,16 @@ button:focus-visible {
     color: #9a342d;
     font-size: 15px;
     font-weight: 700;
+}
+
+.form-success {
+    margin: 0 0 18px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    background: #e8f1e9;
+    color: #285d3c;
+    font-weight: 700;
+    line-height: 1.6;
 }
 
 .eyebrow {

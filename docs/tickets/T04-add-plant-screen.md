@@ -2,7 +2,7 @@
 
 **Priority:** High  
 **Estimate:** 1 working day  
-**Status:** Planned
+**Status:** Done
 
 ## Why
 
