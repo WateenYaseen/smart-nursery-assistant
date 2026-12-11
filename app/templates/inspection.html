@@ -74,6 +74,7 @@
             {% else %}
                 <p class="empty-state">لا توجد نتيجة متاحة بعد. ارفع صورة لعرض بيانات تجريبية فقط.</p>
             {% endif %}
+            <a class="button button-secondary" href="{{ url_for('assistant', plant_id=plant['id']) }}">اسأل المساعد عن هذه النبتة</a>
             <a class="button button-secondary" href="{{ url_for('plant_details', plant_id=plant['id']) }}">العودة إلى تفاصيل النبتة</a>
         {% endif %}
     </section>

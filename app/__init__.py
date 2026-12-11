@@ -9,6 +9,21 @@ from flask import Flask, abort, jsonify, redirect, render_template, request, sen
 from werkzeug.exceptions import RequestEntityTooLarge
 
 from .database import init_app as init_database
+from .assistant_store import (
+    ConversationContextError,
+    ConversationNotFoundError,
+    get_conversation,
+    list_conversations,
+    list_messages,
+    send_message,
+)
+from .care_store import (
+    CARE_ACTION_TYPE_LABELS,
+    CareActionSubmissionError,
+    create_care_action,
+    list_care_actions,
+    new_care_action_submission_key,
+)
 from .image_store import (
     ImageStorageError,
     ImageUploadError,
@@ -183,7 +198,93 @@ def create_app(test_config=None):
 
     @app.route("/assistant")
     def assistant():
-        return render_template("assistant.html")
+        conversation_id = request.args.get("conversation_id")
+        plant = None
+        current_conversation_title = None
+        try:
+            if conversation_id:
+                conversation = get_conversation(conversation_id)
+                if conversation is None:
+                    abort(404)
+                conversation_id = conversation["id"]
+                if conversation["plant_id"] is not None:
+                    plant = get_plant(conversation["plant_id"])
+                messages = list_messages(conversation_id)
+            else:
+                messages = []
+                raw_plant_id = request.args.get("plant_id")
+                if raw_plant_id is not None:
+                    try:
+                        plant_id = int(raw_plant_id)
+                    except (TypeError, ValueError):
+                        abort(404)
+                    if plant_id < 1:
+                        abort(404)
+                    plant = get_plant(plant_id)
+                    if plant is None:
+                        abort(404)
+            conversations = list_conversations()
+            if conversation_id:
+                current_conversation_title = next(
+                    (
+                        item["title"]
+                        for item in conversations
+                        if item["id"] == conversation_id
+                    ),
+                    None,
+                )
+        except sqlite3.Error:
+            return render_template("assistant.html", retrieval_error=True), 503
+
+        return render_template(
+            "assistant.html",
+            conversation_id=conversation_id,
+            conversations=conversations,
+            current_conversation_title=current_conversation_title,
+            messages=messages,
+            plant=plant,
+        )
+
+    @app.post("/assistant/messages")
+    def assistant_messages():
+        payload = request.get_json(silent=True)
+        if not isinstance(payload, dict):
+            return jsonify(error="تعذر إرسال الرسالة. حاول مرة أخرى."), 400
+
+        content = payload.get("content")
+        conversation_id = payload.get("conversation_id") or None
+        raw_plant_id = payload.get("plant_id")
+        plant_id = None
+        if raw_plant_id is not None:
+            if isinstance(raw_plant_id, bool):
+                return jsonify(error="النبتة المحددة غير صالحة."), 400
+            try:
+                plant_id = int(raw_plant_id)
+            except (TypeError, ValueError):
+                return jsonify(error="النبتة المحددة غير صالحة."), 400
+            if plant_id < 1:
+                return jsonify(error="النبتة المحددة غير صالحة."), 400
+
+        try:
+            if conversation_id is None and plant_id is not None:
+                if get_plant(plant_id) is None:
+                    return jsonify(error="النبتة المحددة غير متاحة."), 404
+            saved_conversation_id, messages = send_message(
+                content,
+                conversation_id=conversation_id,
+                plant_id=plant_id,
+            )
+        except ConversationNotFoundError:
+            return jsonify(error="المحادثة غير متاحة. ابدأ محادثة جديدة."), 404
+        except (ConversationContextError, ValueError):
+            return jsonify(error="تعذر استخدام هذه المحادثة أو النبتة المحددة."), 400
+        except sqlite3.Error:
+            return jsonify(error="تعذر حفظ الرسالة. حاول مرة أخرى."), 503
+
+        return jsonify(
+            conversation_id=saved_conversation_id,
+            messages=messages,
+        )
 
     @app.route("/plants/add", methods=["GET", "POST"])
     def add_plant():
@@ -229,7 +330,7 @@ def create_app(test_config=None):
 
         return render_template("add_plant.html", name_value="", notes_value="", error=None)
 
-    @app.route("/plants/<int:plant_id>")
+    @app.route("/plants/<int:plant_id>", methods=["GET", "POST"])
     def plant_details(plant_id):
         try:
             plant = get_plant(plant_id)
@@ -242,6 +343,38 @@ def create_app(test_config=None):
 
         if plant is None:
             abort(404)
+        care_action_error = None
+        care_action_status = 200
+        care_action_type_value = ""
+        care_action_details_value = ""
+        care_action_submission_key = new_care_action_submission_key()
+        if request.method == "POST":
+            care_action_type_value = request.form.get("action_type", "")
+            care_action_details_value = request.form.get("details", "")
+            submitted_key = request.form.get("submission_key", "")
+            try:
+                create_care_action(
+                    plant_id,
+                    care_action_type_value,
+                    care_action_details_value,
+                    submitted_key,
+                )
+            except CareActionSubmissionError:
+                care_action_error = "انتهت صلاحية النموذج أو أُرسل من قبل. أعد تحميل الصفحة قبل المحاولة مرة أخرى."
+                care_action_status = 409
+                care_action_submission_key = new_care_action_submission_key()
+            except ValueError:
+                care_action_error = "يرجى اختيار نوع عناية صالح. أعد تحميل الصفحة إذا انتهت صلاحية النموذج."
+                care_action_status = 400
+                care_action_submission_key = new_care_action_submission_key()
+            except sqlite3.Error:
+                care_action_error = "تعذر حفظ إجراء العناية. حاول مرة أخرى."
+                care_action_status = 503
+                care_action_submission_key = new_care_action_submission_key()
+            else:
+                return redirect(
+                    url_for("plant_details", plant_id=plant_id, care_action_saved=1)
+                )
         try:
             inspections = list_inspections(plant_id)
             inspections = [
@@ -259,10 +392,56 @@ def create_app(test_config=None):
                 "plant_details.html",
                 plant=plant,
                 history_error=True,
+                conversation_history_error=True,
                 plant_id=plant_id,
                 plant_created=request.args.get("created") == "1",
                 registered_at_display=format_registration_date(plant["registered_at"]),
                 plant_image_url=_public_image_url(plant["image_reference"]),
+                care_action_error=care_action_error,
+                care_action_status=care_action_status,
+                care_action_type_value=care_action_type_value,
+                care_action_details_value=care_action_details_value,
+                care_action_submission_key=care_action_submission_key,
+                care_action_type_labels=CARE_ACTION_TYPE_LABELS,
+                care_history_error=True,
+                care_actions=[],
+            ), 503
+        try:
+            care_actions = [
+                {
+                    **care_action,
+                    "performed_at_display": format_inspection_date(
+                        care_action["performed_at"]
+                    ),
+                }
+                for care_action in list_care_actions(plant_id)
+            ]
+        except sqlite3.Error:
+            care_actions = []
+            care_history_error = True
+            care_action_status = 503
+        else:
+            care_history_error = False
+        try:
+            conversations = list_conversations(plant_id=plant_id)
+        except sqlite3.Error:
+            return render_template(
+                "plant_details.html",
+                plant=plant,
+                inspections=inspections,
+                conversation_history_error=True,
+                plant_id=plant_id,
+                plant_created=request.args.get("created") == "1",
+                registered_at_display=format_registration_date(plant["registered_at"]),
+                plant_image_url=_public_image_url(plant["image_reference"]),
+                care_action_error=care_action_error,
+                care_action_status=care_action_status,
+                care_action_type_value=care_action_type_value,
+                care_action_details_value=care_action_details_value,
+                care_action_submission_key=care_action_submission_key,
+                care_action_type_labels=CARE_ACTION_TYPE_LABELS,
+                care_actions=care_actions,
+                care_history_error=care_history_error,
             ), 503
         return render_template(
             "plant_details.html",
@@ -271,7 +450,16 @@ def create_app(test_config=None):
             registered_at_display=format_registration_date(plant["registered_at"]),
             plant_image_url=_public_image_url(plant["image_reference"]),
             inspections=inspections,
-        )
+            conversations=conversations,
+            care_actions=care_actions,
+            care_history_error=care_history_error,
+            care_action_error=care_action_error,
+            care_action_status=care_action_status,
+            care_action_type_value=care_action_type_value,
+            care_action_details_value=care_action_details_value,
+            care_action_submission_key=care_action_submission_key,
+            care_action_type_labels=CARE_ACTION_TYPE_LABELS,
+        ), care_action_status
 
     @app.route("/plants/<int:plant_id>/inspection", methods=["GET", "POST"])
     def plant_inspection(plant_id):

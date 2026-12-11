@@ -40,6 +40,7 @@
             </dl>
 
             <a class="button" href="{{ url_for('plant_inspection', plant_id=plant['id']) }}">بدء الفحص</a>
+            <a class="button button-secondary" href="{{ url_for('assistant', plant_id=plant['id']) }}">اسأل المساعد عن هذه النبتة</a>
             <a class="button button-secondary" href="{{ url_for('my_plants') }}">العودة إلى نباتاتي</a>
 
             <section aria-labelledby="inspection-history-title">
@@ -71,7 +72,77 @@
 
             <section aria-labelledby="care-history-title">
                 <h2 id="care-history-title">سجل العناية</h2>
-                <p class="empty-state">لا توجد إجراءات عناية مسجلة بعد.</p>
+                {% if request.args.get('care_action_saved') %}
+                    <p class="form-success" role="status">تم تسجيل إجراء العناية الذي أكدت تنفيذه.</p>
+                {% endif %}
+                {% if care_history_error %}
+                    <p class="form-error" role="alert">تعذر تحميل سجل العناية. حاول مرة أخرى.</p>
+                    <a class="text-link" href="{{ url_for('plant_details', plant_id=plant['id']) }}">إعادة المحاولة</a>
+                {% elif care_actions %}
+                    <div class="care-action-list">
+                        {% for care_action in care_actions %}
+                            <article class="care-action-item">
+                                <h3>{{ care_action_type_labels[care_action['action_type']] }}</h3>
+                                <p class="plant-meta">{{ care_action['performed_at_display'] }}</p>
+                                {% if care_action['details'] %}
+                                    <p class="care-action-details">{{ care_action['details'] }}</p>
+                                {% endif %}
+                            </article>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="empty-state">لا توجد إجراءات عناية مسجلة بعد.</p>
+                {% endif %}
+
+                <div class="care-action-form-section">
+                    <h3>تسجيل إجراء عناية تم تنفيذه</h3>
+                    <p class="form-note">لن يُسجل الإجراء إلا بعد تأكيدك أنه نُفذ بالفعل. التوصيات لا تُسجل تلقائياً كإجراءات مكتملة.</p>
+                    {% if care_action_error %}
+                        <p class="form-error" role="alert">{{ care_action_error }}</p>
+                    {% endif %}
+                    <form
+                        id="care-action-form"
+                        method="post"
+                        action="{{ url_for('plant_details', plant_id=plant['id']) }}"
+                        aria-busy="false"
+                    >
+                        <input type="hidden" name="submission_key" value="{{ care_action_submission_key }}">
+                        <div class="form-field">
+                            <label for="care-action-type">نوع العناية</label>
+                            <select id="care-action-type" name="action_type" required>
+                                <option value="">اختر نوع العناية</option>
+                                {% for action_type, label in care_action_type_labels.items() %}
+                                    <option value="{{ action_type }}" {% if care_action_type_value == action_type %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-field">
+                            <label for="care-action-details">تفاصيل إضافية (اختياري)</label>
+                            <textarea id="care-action-details" name="details" rows="3">{{ care_action_details_value or '' }}</textarea>
+                        </div>
+                        <button class="button" type="submit">حفظ إجراء العناية</button>
+                    </form>
+                </div>
+            </section>
+
+            <section class="assistant-history" aria-labelledby="plant-assistant-history-title">
+                <h2 id="plant-assistant-history-title">محادثات المساعد لهذه النبتة</h2>
+                <a class="button button-secondary" href="{{ url_for('assistant', plant_id=plant['id']) }}">ابدأ محادثة جديدة</a>
+                {% if conversation_history_error %}
+                    <p class="form-error" role="alert">تعذر تحميل محادثات هذه النبتة. حاول مرة أخرى.</p>
+                    <a class="text-link" href="{{ url_for('plant_details', plant_id=plant['id']) }}">إعادة المحاولة</a>
+                {% elif conversations %}
+                    <div class="assistant-conversation-list">
+                        {% for conversation in conversations %}
+                            <a class="assistant-conversation-link" href="{{ url_for('assistant', conversation_id=conversation['id']) }}">
+                                <span class="assistant-conversation-title">{{ conversation['title'] }}</span>
+                                <span class="assistant-conversation-context">محادثة مرتبطة بهذه النبتة</span>
+                            </a>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="empty-state">لا توجد محادثات محفوظة لهذه النبتة بعد.</p>
+                {% endif %}
             </section>
         {% endif %}
     </section>

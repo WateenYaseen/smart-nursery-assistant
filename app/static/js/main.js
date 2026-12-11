@@ -244,3 +244,150 @@ if (plantDetailsImage) {
         plantDetailsImage.replaceWith(placeholder);
     }, { once: true });
 }
+
+const assistantPage = document.querySelector("#assistant-page");
+if (assistantPage) {
+    const form = document.querySelector("#assistant-form");
+    const input = document.querySelector("#assistant-input");
+    const sendButton = document.querySelector("#assistant-send");
+    const messages = document.querySelector("#assistant-messages");
+    const emptyState = document.querySelector("#assistant-empty");
+    const historyList = document.querySelector("#assistant-conversation-list");
+    const historyEmpty = document.querySelector("#assistant-history-empty");
+    const loadingState = document.querySelector("#assistant-loading");
+    const errorState = document.querySelector("#assistant-error");
+    let requestPending = false;
+
+    function appendAssistantMessage(message) {
+        const article = document.createElement("article");
+        article.className = `chat-message chat-message-${message.role}`;
+
+        const heading = document.createElement("h2");
+        heading.textContent = message.role === "user" ? "أنت" : "رد Demo/Test";
+        const body = document.createElement("p");
+        body.textContent = String(message.content ?? "");
+        article.append(heading, body);
+        messages.append(article);
+    }
+
+    function updateConversationHistory(conversationId, firstMessage) {
+        let link = Array.from(historyList.querySelectorAll("[data-conversation-id]"))
+            .find((item) => item.dataset.conversationId === conversationId);
+        if (!link) {
+            link = document.createElement("a");
+            link.className = "assistant-conversation-link";
+            link.dataset.conversationId = conversationId;
+            const title = document.createElement("span");
+            title.className = "assistant-conversation-title";
+            const context = document.createElement("span");
+            context.className = "assistant-conversation-context";
+            link.append(title, context);
+        }
+
+        const titleText = assistantPage.dataset.conversationTitle || firstMessage;
+        const normalizedTitle = titleText.replace(/\s+/g, " ").trim();
+        link.querySelector(".assistant-conversation-title").textContent =
+            normalizedTitle.length > 64 ? `${normalizedTitle.slice(0, 63).trimEnd()}…` : normalizedTitle;
+        const plantName = assistantPage.dataset.plantName;
+        link.querySelector(".assistant-conversation-context").textContent = plantName
+            ? `نبتة: ${plantName}`
+            : "محادثة عامة";
+        link.href = `${window.location.pathname}?conversation_id=${encodeURIComponent(conversationId)}`;
+
+        historyList.querySelectorAll(".is-current").forEach((item) => {
+            item.classList.remove("is-current");
+            item.removeAttribute("aria-current");
+        });
+        link.classList.add("is-current");
+        link.setAttribute("aria-current", "page");
+        historyList.prepend(link);
+        historyList.hidden = false;
+        historyEmpty.hidden = true;
+    }
+
+    document.querySelectorAll(".assistant-example").forEach((button) => {
+        button.addEventListener("click", () => {
+            input.value = button.dataset.example ?? "";
+            input.focus();
+        });
+    });
+
+    if (form && input && sendButton && messages && emptyState && historyList && historyEmpty && loadingState && errorState) {
+        form.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            if (requestPending || !input.value.trim()) return;
+
+            requestPending = true;
+            assistantPage.setAttribute("aria-busy", "true");
+            loadingState.hidden = false;
+            errorState.hidden = true;
+            errorState.textContent = "";
+            sendButton.disabled = true;
+            input.disabled = true;
+
+            try {
+                const response = await fetch(assistantPage.dataset.sendUrl, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", Accept: "application/json" },
+                    body: JSON.stringify({
+                        content: input.value,
+                        conversation_id: assistantPage.dataset.conversationId || null,
+                        plant_id: assistantPage.dataset.plantId
+                            ? Number(assistantPage.dataset.plantId)
+                            : null,
+                    }),
+                });
+                const data = await response.json();
+                if (!response.ok) {
+                    throw new Error(data.error || "تعذر إرسال الرسالة. حاول مرة أخرى.");
+                }
+
+                const firstMessage = input.value.trim();
+                assistantPage.dataset.conversationId = data.conversation_id;
+                if (!assistantPage.dataset.conversationTitle) {
+                    assistantPage.dataset.conversationTitle = firstMessage;
+                }
+                for (const message of data.messages) appendAssistantMessage(message);
+                updateConversationHistory(data.conversation_id, firstMessage);
+                emptyState.hidden = true;
+                input.value = "";
+
+                const conversationUrl = new URL(window.location.href);
+                conversationUrl.searchParams.set("conversation_id", data.conversation_id);
+                conversationUrl.searchParams.delete("plant_id");
+                window.history.replaceState({}, "", conversationUrl);
+                messages.lastElementChild?.scrollIntoView({ block: "nearest" });
+            } catch (error) {
+                errorState.textContent = error instanceof Error
+                    ? error.message
+                    : "تعذر إرسال الرسالة. حاول مرة أخرى.";
+                errorState.hidden = false;
+            } finally {
+                requestPending = false;
+                assistantPage.setAttribute("aria-busy", "false");
+                loadingState.hidden = true;
+                sendButton.disabled = false;
+                input.disabled = false;
+            }
+        });
+    }
+}
+
+const careActionForm = document.querySelector("#care-action-form");
+if (careActionForm) {
+    let submissionStarted = false;
+    const submitButton = careActionForm.querySelector('button[type="submit"]');
+    careActionForm.addEventListener("submit", (event) => {
+        if (submissionStarted) {
+            event.preventDefault();
+            return;
+        }
+
+        submissionStarted = true;
+        careActionForm.setAttribute("aria-busy", "true");
+        if (submitButton) {
+            submitButton.disabled = true;
+            submitButton.textContent = "جارٍ حفظ إجراء العناية...";
+        }
+    });
+}

@@ -2,7 +2,7 @@
 
 **Priority:** Medium  
 **Estimate:** 1 working day  
-**Status:** Planned
+**Status:** In Progress
 
 ## Why
 
@@ -38,3 +38,11 @@ The owner needs to record care actions that have actually been performed so the 
 - The system must distinguish between a suggested action and an action that has actually happened.
 - A care action must remain associated with the correct individual plant.
 - This ticket does not include automatic watering, IoT control, or sensor-based care tracking.
+
+## Implementation Notes
+
+- Added an additive SQLite `care_actions` table linked to `plants.id`. The action type is constrained to watering, treatment, cleaning, or other care. Optional details are stored as entered, and `performed_at` defaults to SQLite's UTC timestamp. No recommendation table or recommendation link was added because persisted recommendations do not exist yet.
+- Plant Details lets the owner confirm and save a completed action, displays only that plant's saved actions, and shows action times in Asia/Amman using the existing timezone-aware inspection formatter. Recommendations are never converted to care actions automatically.
+- A unique form submission token and client-side submit guard prevent duplicate saves. Success, validation, and database errors have clear feedback; entered details are preserved after errors.
+- Eleven focused care-action tests pass. The full suite passes 83 tests: 79 passed and 4 symlink tests skipped because Windows denied symlink creation with `WinError 1314`.
+- Manual browser care-action checks are complete and passed. Comparison with the Plant Details Figma design remains pending, so T10 stays In Progress.

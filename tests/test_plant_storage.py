@@ -305,14 +305,17 @@ class PlantStorageTests(unittest.TestCase):
             f'href="/plants/{plant["id"]}"'.encode(), response.data
         )
 
-    def test_plant_and_inspection_tables_are_created(self):
+    def test_plant_inspection_assistant_and_care_action_tables_are_created(self):
         with closing(sqlite3.connect(self.database_path)) as db:
             tables = db.execute(
                 "SELECT name FROM sqlite_master "
                 "WHERE type = 'table' AND name NOT LIKE 'sqlite_%'"
             ).fetchall()
 
-        self.assertEqual([row[0] for row in tables], ["plants", "inspections"])
+        self.assertEqual(
+            [row[0] for row in tables],
+            ["plants", "inspections", "conversations", "messages", "care_actions"],
+        )
 
 
 if __name__ == "__main__":
