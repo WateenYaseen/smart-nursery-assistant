@@ -5,29 +5,48 @@
 
 {% block content %}
     <section class="card" aria-labelledby="plant-details-title">
-        <h1 id="plant-details-title">{{ plant['name'] }}</h1>
-        {% if plant_created %}
-            <p class="form-success" role="status">تم حفظ النبتة بنجاح. يمكنك مراجعة سجلها هنا.</p>
-        {% endif %}
-        {% if plant['image_reference'] %}
-            <p class="image-reference">مرجع الصورة: <code>{{ plant['image_reference'] }}</code></p>
-        {% endif %}
-        <dl class="plant-details-list">
-            <div>
-                <dt>رقم السجل</dt>
-                <dd>{{ plant['id'] }}</dd>
-            </div>
-            <div>
-                <dt>تاريخ التسجيل</dt>
-                <dd>{{ plant['registered_at'] }}</dd>
-            </div>
-            {% if plant['notes'] %}
-                <div>
-                    <dt>ملاحظات</dt>
-                    <dd>{{ plant['notes'] }}</dd>
-                </div>
+        {% if retrieval_error %}
+            <h1 id="plant-details-title">تفاصيل النبتة</h1>
+            <p class="form-error" role="alert">تعذر تحميل تفاصيل النبتة. يرجى المحاولة مرة أخرى.</p>
+            <a class="button" href="{{ url_for('plant_details', plant_id=plant_id) }}">إعادة المحاولة</a>
+            <a class="text-link" href="{{ url_for('my_plants') }}">العودة إلى نباتاتي</a>
+        {% else %}
+            <h1 id="plant-details-title">{{ plant['name'] }}</h1>
+            {% if plant_created %}
+                <p class="form-success" role="status">تم حفظ النبتة بنجاح. يمكنك مراجعة سجلها هنا.</p>
             {% endif %}
-        </dl>
-        <a class="button button-secondary" href="{{ url_for('my_plants') }}">العودة إلى نباتاتي</a>
+
+            <div class="plant-image-placeholder" role="img" aria-label="لا تتوفر صورة للنبتة">🌱</div>
+
+            <dl class="plant-details-list">
+                <div>
+                    <dt>رقم السجل</dt>
+                    <dd>{{ plant['id'] }}</dd>
+                </div>
+                <div>
+                    <dt>تاريخ التسجيل</dt>
+                    <dd>{{ registered_at_display }}</dd>
+                </div>
+                {% if plant['notes'] %}
+                    <div>
+                        <dt>ملاحظات</dt>
+                        <dd>{{ plant['notes'] }}</dd>
+                    </div>
+                {% endif %}
+            </dl>
+
+            <a class="button" href="{{ url_for('plant_inspection', plant_id=plant['id']) }}">بدء الفحص</a>
+            <a class="button button-secondary" href="{{ url_for('my_plants') }}">العودة إلى نباتاتي</a>
+
+            <section aria-labelledby="inspection-history-title">
+                <h2 id="inspection-history-title">سجل الفحوصات</h2>
+                <p class="empty-state">لا توجد سجلات فحص متاحة بعد.</p>
+            </section>
+
+            <section aria-labelledby="care-history-title">
+                <h2 id="care-history-title">سجل العناية</h2>
+                <p class="empty-state">لا توجد إجراءات عناية مسجلة بعد.</p>
+            </section>
+        {% endif %}
     </section>
 {% endblock %}

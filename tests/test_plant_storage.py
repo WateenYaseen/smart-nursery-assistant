@@ -6,7 +6,7 @@ from contextlib import closing
 from unittest.mock import patch
 
 import app as app_module
-from app import create_app
+from app import create_app, format_registration_date
 from app.plant_store import create_plant, get_plant, list_plants
 
 
@@ -184,15 +184,66 @@ class PlantStorageTests(unittest.TestCase):
         self.assertIn("تم حفظ النبتة بنجاح".encode(), details_response.data)
         self.assertIn("أوركيد".encode(), details_response.data)
 
-    def test_plant_details_displays_image_reference_when_available(self):
+    def test_plant_details_uses_safe_image_placeholder(self):
         with self.app.app_context():
-            plant = create_plant("زهرة", image_reference="images/flower.jpg")
+            plant = create_plant("زهرة", image_reference="javascript:alert(1)")
 
         response = self.client.get(f"/plants/{plant['id']}")
 
         self.assertEqual(response.status_code, 200)
-        self.assertIn("مرجع الصورة".encode(), response.data)
-        self.assertIn(b"images/flower.jpg", response.data)
+        self.assertIn("plant-image-placeholder".encode(), response.data)
+        self.assertIn("لا تتوفر صورة للنبتة".encode(), response.data)
+        self.assertNotIn(b"javascript:alert(1)", response.data)
+        self.assertNotIn(b"<img", response.data)
+
+    def test_plant_details_displays_only_selected_plant_and_available_fields(self):
+        with self.app.app_context():
+            other = create_plant("نبات آخر", notes="ملاحظة أخرى")
+            selected = create_plant("وردة", notes="قرب النافذة")
+
+        response = self.client.get(f"/plants/{selected['id']}")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("وردة".encode(), response.data)
+        self.assertIn(f"<dd>{selected['id']}</dd>".encode(), response.data)
+        self.assertIn(
+            format_registration_date(selected["registered_at"]).encode(), response.data
+        )
+        self.assertIn("قرب النافذة".encode(), response.data)
+        self.assertNotIn("نبات آخر".encode(), response.data)
+        self.assertNotIn("ملاحظة أخرى".encode(), response.data)
+        self.assertIn(
+            f'href="/plants/{selected["id"]}/inspection"'.encode(), response.data
+        )
+        self.assertIn("لا توجد سجلات فحص متاحة بعد".encode(), response.data)
+        self.assertIn("لا توجد إجراءات عناية مسجلة بعد".encode(), response.data)
+
+    def test_plant_details_escapes_plant_name_and_notes(self):
+        with self.app.app_context():
+            plant = create_plant(
+                "<img src=x onerror=alert(1)>", notes="<script>alert(1)</script>"
+            )
+
+        response = self.client.get(f"/plants/{plant['id']}")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"&lt;img src=x onerror=alert(1)&gt;", response.data)
+        self.assertIn(b"&lt;script&gt;alert(1)&lt;/script&gt;", response.data)
+        self.assertNotIn(b"<img src=x onerror=alert(1)>", response.data)
+        self.assertNotIn(b"<script>alert(1)</script>", response.data)
+
+    def test_plant_details_renders_retry_state_for_database_error(self):
+        with patch.object(
+            app_module,
+            "get_plant",
+            side_effect=sqlite3.OperationalError("private database detail"),
+        ):
+            response = self.client.get("/plants/123")
+
+        self.assertEqual(response.status_code, 503)
+        self.assertIn("تعذر تحميل تفاصيل النبتة".encode(), response.data)
+        self.assertIn(b'href="/plants/123"', response.data)
+        self.assertNotIn(b"private database detail", response.data)
 
     def test_blank_name_is_rejected_without_creating_a_record(self):
         response = self.client.post(

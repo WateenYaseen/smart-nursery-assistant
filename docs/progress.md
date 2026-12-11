@@ -42,11 +42,11 @@
   - Passed all 22 automated tests. Manually checked duplicate-name cards, correct details navigation, literal rendering of HTML-like plant names, and four skeleton cards under slow network conditions. Browser JavaScript behavior was not tested automatically.
 
 - **Doing:**
-  - None.
+  - T06 — Plant Details Screen implementation and automated tests are complete; visual comparison with its Figma frame remains pending.
 
 - **Next:**
-  1. Start T06 — review the documented ticket sequence and proceed with the next planned ticket.
-  2. Continue through the remaining tickets in order, reviewing each completed ticket before moving to the next.
+  1. Verify the Plant Details frame in Figma and complete T06 review.
+  2. Proceed to T07 after T06 is reviewed.
 
 - **Blocked:** None.
 
@@ -64,6 +64,8 @@
 - T03 passed all 8 automated tests and the manual browser test.
 - T04 Add Plant screen is implemented and passed all 13 automated tests; no manual browser check has been recorded.
 - T05 My Plants screen is implemented and passed all 22 automated tests; the listed browser behaviors were checked manually, not through automated browser testing.
+- T06 Plant Details now displays the selected plant's name, registration date, optional notes, safe image placeholder, Start Inspection action, and honest inspection and care history empty states. Missing IDs return 404; database retrieval errors show a retry link.
+- T06 passes the full 25-test suite. Its visual comparison with the approved Figma frame remains unverified because the frame was not accessible.
 - No image-storage method has been finalized or implemented.
 - No AI model has been selected, trained, or integrated.
 - No deployment or hosting platform has been finalized.

@@ -99,13 +99,22 @@ def create_app(test_config=None):
 
     @app.route("/plants/<int:plant_id>")
     def plant_details(plant_id):
-        plant = get_plant(plant_id)
+        try:
+            plant = get_plant(plant_id)
+        except sqlite3.Error:
+            return render_template(
+                "plant_details.html",
+                retrieval_error=True,
+                plant_id=plant_id,
+            ), 503
+
         if plant is None:
             abort(404)
         return render_template(
             "plant_details.html",
             plant=plant,
             plant_created=request.args.get("created") == "1",
+            registered_at_display=format_registration_date(plant["registered_at"]),
         )
 
     @app.route("/plants/<int:plant_id>/inspection")
