@@ -146,17 +146,21 @@ class PlantStorageTests(unittest.TestCase):
         self.assertIn('showPlantsState("empty")', script)
         self.assertIn('showPlantsState("error")', script)
         self.assertIn('className = "plant-image-placeholder"', script)
+        self.assertIn('plant.image_url.startsWith("/uploads/")', script)
+        self.assertIn('image.addEventListener("error"', script)
         self.assertNotIn("image_reference", script)
         response.close()
 
-    def test_add_form_has_optional_image_placeholder_without_upload(self):
+    def test_add_form_has_optional_image_upload(self):
         response = self.client.get("/plants/add")
 
         self.assertEqual(response.status_code, 200)
         self.assertIn('id="plant-image"'.encode(), response.data)
         self.assertIn(b'type="file"', response.data)
-        self.assertIn(b"disabled", response.data)
-        self.assertIn("لن يتم رفع صورة أو حفظها الآن".encode(), response.data)
+        self.assertIn(b'name="plant_image"', response.data)
+        self.assertIn(b'enctype="multipart/form-data"', response.data)
+        self.assertIn(b"image/jpeg,image/png,image/webp", response.data)
+        self.assertNotIn(b"disabled", response.data)
 
     def test_add_form_loads_duplicate_submission_guard(self):
         response = self.client.get("/plants/add")
@@ -301,14 +305,14 @@ class PlantStorageTests(unittest.TestCase):
             f'href="/plants/{plant["id"]}"'.encode(), response.data
         )
 
-    def test_only_the_plant_table_is_created(self):
+    def test_plant_and_inspection_tables_are_created(self):
         with closing(sqlite3.connect(self.database_path)) as db:
             tables = db.execute(
                 "SELECT name FROM sqlite_master "
                 "WHERE type = 'table' AND name NOT LIKE 'sqlite_%'"
             ).fetchall()
 
-        self.assertEqual([row[0] for row in tables], ["plants"])
+        self.assertEqual([row[0] for row in tables], ["plants", "inspections"])
 
 
 if __name__ == "__main__":

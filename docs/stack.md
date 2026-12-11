@@ -2,8 +2,8 @@
 
 **Program:** IEEE WIE JS Mentorship Program 2026
 **Track:** AI & Programming
-**Status:** Initial plant-record storage selected; remaining technology choices proposed
-**Last Updated:** 2026-12-10
+**Status:** Flask, SQLite, and local image storage selected; remaining technology choices proposed
+**Last Updated:** 2026-12-11
 
 ## 1. Application Type
 
@@ -24,7 +24,8 @@ The application will include a login entry screen before the six main applicatio
 | AI and Computer Vision | Python with suitable machine-learning libraries | Process images and assess supported plant categories |
 | Model Framework | TensorFlow or PyTorch — to be evaluated | Train and run the selected AI model |
 | Data Storage | SQLite using Python's built-in `sqlite3` module | Store initial plant records without an additional database package |
-| Image Storage | To be selected during T07 | Store plant images and inspection images |
+| Image Storage | Local files under `instance/uploads/`, validated and re-encoded with Pillow | Store optional plant images and staged inspection images outside the public static directory |
+| Image Processing | Pillow 13.0.0 | Validate and fully decode JPEG, PNG, and WebP uploads; remove EXIF metadata when re-encoding |
 | Authentication | Implementation method not selected yet | Support access through the login entry screen |
 | Version Control | Git and GitHub | Track project changes and maintain the repository |
 | Development Environment | Local development environment | Build and test the application |
@@ -55,7 +56,8 @@ No dataset or trained AI model is currently considered finalized or implemented.
 The following decisions are assigned to specific development stages:
 
 - **Database technology:** SQLite using Python's built-in `sqlite3` module was selected in T03 for the initial Plant table.
-- **Image-storage method:** To be evaluated and selected during T07 — Image Upload and Inspection Flow.
+- **Image-storage method:** Selected in T07 — local storage under `instance/uploads/`, with separate `plants/` and `inspections/<plant-id>/` directories and UUID filenames. Pillow validates JPEG, PNG, and WebP content; each image is limited to 5 MB and 25 megapixels, then re-encoded without EXIF metadata. Flask serves images through an application route rather than the public static directory. Inspection images remain staged until T08 adds persisted inspection records.
+- **Image processing dependency:** Pillow 13.0.0 is pinned in `requirements.txt`; it is compatible with the project's Python 3.14.11 environment.
 - **Authentication implementation:** Remains open and requires a separate technical decision.
 - **AI model and framework:** To be evaluated after reviewing the available data and model requirements.
 - **Conversational AI approach or provider:** Not selected yet.

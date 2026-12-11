@@ -11,6 +11,7 @@ def get_db():
     if "db" not in g:
         connection = sqlite3.connect(current_app.config["DATABASE"])
         connection.row_factory = sqlite3.Row
+        connection.execute("PRAGMA foreign_keys = ON")
         g.db = connection
     return g.db
 
@@ -23,7 +24,7 @@ def close_db(error=None):
 
 
 def init_db():
-    """Create the initial Plant table when it does not already exist."""
+    """Create the plant and inspection tables when they do not already exist."""
     db = get_db()
     db.execute(
         """
@@ -35,6 +36,23 @@ def init_db():
             image_reference TEXT
         )
         """
+    )
+    db.execute(
+        """
+        CREATE TABLE IF NOT EXISTS inspections (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            plant_id INTEGER NOT NULL REFERENCES plants(id) ON DELETE CASCADE,
+            inspected_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            image_reference TEXT,
+            result_json TEXT NOT NULL,
+            result_source TEXT NOT NULL CHECK (result_source = 'demo_test'),
+            submission_key TEXT NOT NULL UNIQUE
+        )
+        """
+    )
+    db.execute(
+        "CREATE INDEX IF NOT EXISTS inspections_plant_date_idx "
+        "ON inspections(plant_id, inspected_at DESC, id DESC)"
     )
     db.commit()
 

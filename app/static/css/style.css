@@ -131,6 +131,41 @@ input[type="file"]:disabled {
     margin: 10px 0 0;
 }
 
+.image-preview,
+.staged-image {
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    margin-top: 14px;
+}
+
+.image-preview img,
+.plant-image {
+    display: block;
+    width: min(100%, 320px);
+    max-height: 320px;
+    margin: 12px auto;
+    border: 1px solid #dce7de;
+    border-radius: 12px;
+    object-fit: contain;
+    background: #f7faf7;
+}
+
+.plant-card .plant-image {
+    width: 76px;
+    height: 76px;
+    margin: 0;
+    object-fit: cover;
+}
+
+.image-preview[hidden] {
+    display: none;
+}
+
+.staged-image h2 {
+    font-size: 18px;
+}
+
 .image-reference {
     margin: 12px 0;
     color: #59685d;
@@ -485,4 +520,13 @@ button:focus-visible {
         border: 1px solid #eadfd6;
         border-radius: 16px;
     }
+}
+.inspection-result,
+.inspection-history-item {
+    margin-block: 1rem;
+}
+
+.inspection-result ul,
+.inspection-history-item ul {
+    padding-inline-start: 1.5rem;
 }

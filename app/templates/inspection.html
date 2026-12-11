@@ -5,9 +5,76 @@
 
 {% block content %}
     <section class="card" aria-labelledby="inspection-title">
-        <p class="eyebrow">النبتة: {{ plant['name'] }} — معرّف السجل: {{ plant['id'] }}</p>
-        <h1 id="inspection-title">فحص النبتة والنتائج</h1>
-        <p>هذه صفحة وصول مبدئية. رفع الصور وتحليلها وعرض نتائج فعلية غير مفعّل في T02.</p>
-        <a class="button button-secondary" href="{{ url_for('plant_details', plant_id=plant['id']) }}">العودة إلى تفاصيل النبتة</a>
+        {% if retrieval_error %}
+            <h1 id="inspection-title">فحص النبتة</h1>
+            <p class="form-error" role="alert">تعذر تحميل النبتة. يرجى المحاولة مرة أخرى.</p>
+            <a class="button" href="{{ url_for('plant_inspection', plant_id=plant_id) }}">إعادة المحاولة</a>
+        {% else %}
+            <p class="eyebrow">النبتة: {{ plant['name'] }} — معرّف السجل: {{ plant['id'] }}</p>
+            <h1 id="inspection-title">فحص النبتة</h1>
+            <p>اختر صورة لهذه النبتة. سيتم حفظها مؤقتًا وربطها بسجلها؛ تحليل الصور غير متاح بعد.</p>
+
+            {% if upload_too_large %}
+                <p class="form-error" role="alert">حجم الطلب أكبر من الحد المسموح. يجب ألا تتجاوز الصورة 5 ميغابايت.</p>
+            {% elif error %}
+                <p class="form-error" role="alert">{{ error }}</p>
+            {% endif %}
+            {% if request.args.get('remove_error') %}
+                <p class="form-error" role="alert">تعذر إزالة الصورة. يرجى المحاولة مرة أخرى.</p>
+            {% endif %}
+            {% if success %}
+                <p class="form-success" role="status">تم حفظ صورة الفحص وربطها بهذه النبتة. التحليل غير متاح بعد.</p>
+            {% elif request.args.get('removed') %}
+                <p class="form-success" role="status">تمت إزالة الصورة المحددة.</p>
+            {% endif %}
+
+            {% if staged_image_url %}
+                <div class="staged-image">
+                    <h2>الصورة المحفوظة لهذه النبتة</h2>
+                    <img class="plant-image" src="{{ staged_image_url }}" alt="الصورة المحددة لفحص {{ plant['name'] }}">
+                    <p class="form-note">اختيار صورة جديدة سيستبدل هذه الصورة بعد نجاح الرفع.</p>
+                    <form method="post" action="{{ url_for('remove_inspection_image', plant_id=plant['id']) }}">
+                        <button class="button button-secondary" type="submit">إزالة الصورة</button>
+                    </form>
+                </div>
+            {% endif %}
+
+            <form id="inspection-form" method="post" enctype="multipart/form-data" action="{{ url_for('plant_inspection', plant_id=plant['id']) }}" data-has-staged="{{ 'true' if staged_image_url else 'false' }}">
+                <div class="form-field">
+                    <label for="inspection-image">صورة الفحص</label>
+                    <input id="inspection-image" name="inspection_image" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="inspection-image-note inspection-image-error">
+                    <p id="inspection-image-note" class="form-note">JPEG أو PNG أو WebP، بحد أقصى 5 ميغابايت. الحد الأقصى للأبعاد 25 ميغابكسل.</p>
+                    <p id="inspection-image-error" class="form-error" role="alert" hidden></p>
+                    <div id="inspection-image-preview" class="image-preview" hidden></div>
+                </div>
+                <button class="button" type="submit">حفظ صورة الفحص</button>
+            </form>
+            {% if error %}
+                <p class="form-error" role="alert">{{ error }}</p>
+            {% endif %}
+            {% if result_available and demo_assessment %}
+                <section class="inspection-result" aria-labelledby="inspection-result-title">
+                    <h2 id="inspection-result-title">نتيجة تجريبية لعرض الواجهة</h2>
+                    <p class="form-note" role="note">{{ demo_assessment['label'] }}</p>
+                    <h3>احتمالات تجريبية</h3>
+                    <ul>{% for item in demo_assessment['conditions'] %}<li>{{ item }}</li>{% endfor %}</ul>
+                    <h3>أعراض تجريبية</h3>
+                    <ul>{% for item in demo_assessment['symptoms'] %}<li>{{ item }}</li>{% endfor %}</ul>
+                    <h3>إرشادات عناية تجريبية</h3>
+                    <ul>{% for item in demo_assessment['care_guidance'] %}<li>{{ item }}</li>{% endfor %}</ul>
+                    <h3>توصيات تجريبية</h3>
+                    <ul>{% for item in demo_assessment['recommendations'] %}<li>{{ item }}</li>{% endfor %}</ul>
+                    <p class="empty-state">{{ demo_assessment['uncertainty'] }}</p>
+                    <form id="save-inspection-form" method="post" action="{{ url_for('save_plant_inspection', plant_id=plant['id']) }}">
+                        <input type="hidden" name="submission_key" value="{{ submission_key }}">
+                        <input type="hidden" name="staged_image_reference" value="{{ staged_image_reference }}">
+                        <button class="button" type="submit">حفظ النتيجة التجريبية</button>
+                    </form>
+                </section>
+            {% else %}
+                <p class="empty-state">لا توجد نتيجة متاحة بعد. ارفع صورة لعرض بيانات تجريبية فقط.</p>
+            {% endif %}
+            <a class="button button-secondary" href="{{ url_for('plant_details', plant_id=plant['id']) }}">العودة إلى تفاصيل النبتة</a>
+        {% endif %}
     </section>
 {% endblock %}

@@ -10,15 +10,20 @@ def create_plant(name, notes=None, image_reference=None):
         raise ValueError("Plant name is required.")
 
     db = get_db()
-    cursor = db.execute(
-        """
-        INSERT INTO plants (name, notes, image_reference)
-        VALUES (?, ?, ?)
-        """,
-        (cleaned_name, notes, image_reference),
-    )
-    db.commit()
-    return get_plant(cursor.lastrowid)
+    try:
+        cursor = db.execute(
+            """
+            INSERT INTO plants (name, notes, image_reference)
+            VALUES (?, ?, ?)
+            """,
+            (cleaned_name, notes, image_reference),
+        )
+        plant = get_plant(cursor.lastrowid)
+        db.commit()
+        return plant
+    except Exception:
+        db.rollback()
+        raise
 
 
 def list_plants():

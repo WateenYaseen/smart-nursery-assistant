@@ -12,7 +12,7 @@
             <p class="form-error" role="alert">{{ error }}</p>
         {% endif %}
 
-        <form id="add-plant-form" method="post" action="{{ url_for('add_plant') }}">
+        <form id="add-plant-form" method="post" enctype="multipart/form-data" action="{{ url_for('add_plant') }}">
             <div class="form-field">
                 <label for="name">اسم النبتة</label>
                 <input id="name" name="name" type="text" value="{{ name_value }}" autocomplete="off" required>
@@ -26,11 +26,10 @@
             <div class="form-field">
                 <label for="plant-image">صورة النبتة (اختياري)</label>
                 <div class="image-placeholder">
-                    <input id="plant-image" type="file" accept="image/*" disabled aria-describedby="plant-image-note">
-                    <p id="plant-image-note" class="form-note">إضافة الصور ستكون متاحة لاحقًا. لن يتم رفع صورة أو حفظها الآن.</p>
-                    {% if image_reference %}
-                        <p class="image-reference">مرجع الصورة: <code>{{ image_reference }}</code></p>
-                    {% endif %}
+                    <input id="plant-image" name="plant_image" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="plant-image-note plant-image-error">
+                    <p id="plant-image-note" class="form-note">الصورة اختيارية: JPEG أو PNG أو WebP، بحد أقصى 5 ميغابايت.</p>
+                    <p id="plant-image-error" class="form-error" role="alert" hidden></p>
+                    <div id="plant-image-preview" class="image-preview" hidden></div>
                 </div>
             </div>
 

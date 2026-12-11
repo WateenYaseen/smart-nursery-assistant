@@ -2,8 +2,8 @@
 
 **Program:** IEEE WIE JS Mentorship Program 2026
 **Track:** AI & Programming
-**Last Updated:** 2026-12-10
-**Update:** Documentation Alignment Before Initial Implementation
+**Last Updated:** 2026-12-11
+**Update:** T07 Image Storage Selection
 
 This document records the confirmed project decisions, design choices, rejected ideas, deferred features, and remaining open decisions for Smart Nursery Assistant.
 
@@ -205,11 +205,13 @@ The database contains only Plant records in T03. Inspection, care-action, recomm
 **Reason:** SQLite provides persistent local storage for the current single-owner Flask MVP with a small implementation footprint and no additional database package.
 
 ### D33. Image-Storage Selection During T07
-**Decision:** The image-storage method will be evaluated and selected during T07 — Image Upload and Inspection Flow.
+**Decision:** Store image files locally under `instance/uploads/`, using separate `plants/` and `inspections/<plant-id>/` directories. Generate UUID filenames and derive file extensions from the detected image format. Support JPEG, PNG, and WebP only; enforce a 5 MB file limit and a 25 megapixel limit. Use Pillow to validate, verify, fully decode, and re-encode images without EXIF metadata. Serve images through a Flask route, outside the public static directory.
 
-The selected method must support the shared image-handling requirements for plant images and inspection images. The choice and its reason must be documented in `docs/stack.md` and this decision log.
+Plant image references remain in the existing nullable `image_reference` field; no schema change is needed. Inspection uploads remain staged under the selected plant until T08 introduces persisted inspection records. Per-plant replacement/removal uses process-local locks; this does not coordinate multiple application worker processes or hosts. Pillow 13.0.0 and Flask 3.1.3 are pinned in `requirements.txt` for the current Python 3.14.11 environment.
 
-**Reason:** Plant registration and image-based inspection both depend on a consistent way to store and retrieve images.
+Authentication is not implemented. The uploaded-image route does not enforce user-level authorization, so the application does not claim cross-user privacy or access isolation for uploaded image URLs.
+
+**Reason:** Local storage provides one simple shared mechanism for optional plant photos and staged inspection photos without adding a database table or exposing files through Flask's static directory.
 
 ### D34. T03 Plant Record Fields
 **Decision:** The initial Plant table contains `id` (generated integer primary key), required `name` (not unique), generated `registered_at` (UTC date and time), nullable `notes`, and nullable `image_reference`.
@@ -266,7 +268,6 @@ The following decisions have not yet been finalized:
 - Final AI model and model framework.
 - Conversational AI implementation approach and provider.
 - Database migration or replacement needs, if future requirements exceed the initial SQLite plant-record storage.
-- Image-storage method, to be evaluated and selected during T07.
 - Authentication implementation method.
 - Model deployment method.
 - Hosting platform.

@@ -37,18 +37,20 @@
   - Passed all 13 automated tests, including focused T04 checks for the image placeholder/reference, validation, save errors, and success flow.
   - Completed T05 — My Plants Screen.
   - Implemented the plant list with loading, empty, results, error, and retry states, plus four loading skeleton cards and separate cards for duplicate plant names.
-  - Added Arabic registration-date display with a safe fallback for missing or invalid dates; plant names and notes render as text.
+  - Added Arabic registration-date display with a safe fallback for missing or invalid dates; stored UTC registration timestamps display in Asia/Amman time using IANA timezone rules. Plant names and notes render as text.
   - Kept the safe image placeholder; image upload, storage, and serving are deferred to T07. Follow-up and inspection data are not available in the current data model.
   - Passed all 22 automated tests. Manually checked duplicate-name cards, correct details navigation, literal rendering of HTML-like plant names, and four skeleton cards under slow network conditions. Browser JavaScript behavior was not tested automatically.
+  - Completed T06 — Plant Details Screen. The implementation and 25-test suite were reviewed; the changes were committed and pushed. Its Figma comparison remains unverified.
 
 - **Doing:**
-  - T06 — Plant Details Screen implementation and automated tests are complete; visual comparison with its Figma frame remains pending.
+  - T07 — Image Upload and Inspection Flow implementation and automated tests are complete; required manual browser checks and comparison with the approved Figma frame remain pending.
+  - T08 — Inspection records, explicitly labeled Demo/Test results, durable per-inspection image references, and per-plant history are implemented. Preview and save requests are bound to the same staged image reference and reject stale references; post-commit staging cleanup is best effort. UTC inspection timestamps display in Asia/Amman time using IANA timezone rules. The full suite passed 61 tests: 57 passed and 4 directory-symlink tests were skipped because Windows returned `WinError 1314` when creating symlinks. Manual browser and visual review remain pending. No AI model/provider was added. T07 remains In Progress.
 
 - **Next:**
-  1. Verify the Plant Details frame in Figma and complete T06 review.
-  2. Proceed to T07 after T06 is reviewed.
+  1. Complete T07 manual browser checks and compare the inspection screen with its approved Figma frame.
+  2. Complete T08 manual browser checks and compare its screen with the approved design reference.
 
-- **Blocked:** None.
+- **Blocked:** Manual browser verification and the T07 Figma comparison await an accessible browser-control host and the approved design frame. Implementation and automated tests are complete.
 
 ## Implementation Status
 
@@ -65,8 +67,13 @@
 - T04 Add Plant screen is implemented and passed all 13 automated tests; no manual browser check has been recorded.
 - T05 My Plants screen is implemented and passed all 22 automated tests; the listed browser behaviors were checked manually, not through automated browser testing.
 - T06 Plant Details now displays the selected plant's name, registration date, optional notes, safe image placeholder, Start Inspection action, and honest inspection and care history empty states. Missing IDs return 404; database retrieval errors show a retry link.
-- T06 passes the full 25-test suite. Its visual comparison with the approved Figma frame remains unverified because the frame was not accessible.
-- No image-storage method has been finalized or implemented.
+- T06 passes the full 25-test suite and was reviewed, committed, and pushed. Its visual comparison with the approved Figma frame remains unverified because the frame was not accessible.
+- T07 selected and implemented local image storage under `instance/uploads/`, with separate plant and per-plant inspection staging directories. Pillow validates JPEG, PNG, and WebP images, enforces 5 MB and 25 megapixel limits, and re-encodes uploads without EXIF metadata. Images are served through a safe Flask route.
+- T07 keeps inspection images staged until T08 creates persisted inspection records; no inspection table or AI result was added.
+- T07 staged-image replacement/removal is serialized with process-local per-plant locks; multiple worker processes or hosts are not coordinated. Authentication is not implemented, and uploaded-image routes do not enforce user-level authorization or cross-user privacy.
+- T07 rejects existing symlink/junction components in storage paths and serves staged images under the plant lock through response close. It does not claim protection against a separate hostile local process racing filesystem operations; Windows junction detection depends on runtime support.
+- The full automated test suite ran 50 tests: 46 passed and 4 symlink tests were skipped because Windows returned `WinError 1314` when creating directory symlinks. The Windows junction rejection test passed. T07 manual browser checks and visual comparison with Figma remain pending; T07 is not complete.
+- T08 adds SQLite inspection records linked to individual plants, owner-controlled saving, idempotent submission keys, and history on Plant Details. Inspection images are copied from replaceable staging into per-record storage only when a record is saved; failed persistence leaves the staged image available. Preview and save requests are bound to the same reference, stale references are rejected, and cleanup after a committed save is best effort. Inspection dates remain stored in UTC and display in Asia/Amman local time using timezone database rules. The current assessment is clearly labeled Demo/Test data and is not AI output or a diagnosis. No actual soil-moisture measurement is claimed. T08 passes the full 61-test suite (57 passed, 4 Windows symlink-creation skips). Manual browser checks and visual review remain pending.
 - No AI model has been selected, trained, or integrated.
 - No deployment or hosting platform has been finalized.
 
@@ -75,6 +82,6 @@
 - The Login screen is the application entry screen, followed by the six main application screens.
 - The six main screens remain Home Dashboard, My Plants, Add Plant, Plant Details, Plant Inspection / Results, and AI Assistant Chat.
 - The initial Plant data is stored in the ignored local SQLite database; related entity tables are deferred to their tickets.
-- Image-storage selection is scheduled for T07.
+- Local image storage and Pillow-based upload validation were selected and implemented during T07; manual browser and Figma verification remain pending.
 - Development follows the one-ticket-at-a-time workflow.
 - The virtual environment is local to the project and should not be committed to GitHub.

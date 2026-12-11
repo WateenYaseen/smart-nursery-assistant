@@ -16,7 +16,11 @@
                 <p class="form-success" role="status">تم حفظ النبتة بنجاح. يمكنك مراجعة سجلها هنا.</p>
             {% endif %}
 
-            <div class="plant-image-placeholder" role="img" aria-label="لا تتوفر صورة للنبتة">🌱</div>
+            {% if plant_image_url %}
+                <img id="plant-details-image" class="plant-image" src="{{ plant_image_url }}" alt="صورة {{ plant['name'] }}">
+            {% else %}
+                <div class="plant-image-placeholder" role="img" aria-label="لا تتوفر صورة للنبتة">🌱</div>
+            {% endif %}
 
             <dl class="plant-details-list">
                 <div>
@@ -40,7 +44,29 @@
 
             <section aria-labelledby="inspection-history-title">
                 <h2 id="inspection-history-title">سجل الفحوصات</h2>
-                <p class="empty-state">لا توجد سجلات فحص متاحة بعد.</p>
+{% if request.args.get('saved') %}<p class="form-success" role="status">تم حفظ الفحص بنجاح.</p>{% endif %}
+                {% if history_error %}
+                    <p class="form-error" role="alert">تعذر تحميل سجل الفحوصات. حاول مرة أخرى.</p>
+                    <a class="button button-secondary" href="{{ url_for('plant_details', plant_id=plant['id']) }}">إعادة المحاولة</a>
+                {% elif inspections %}
+                    <div class="inspection-history">
+                    {% for inspection in inspections %}
+                        <article class="card inspection-history-item">
+                            <h3>فحص {{ inspection['inspected_at_display'] }}</h3>
+                            <p class="form-note">بيانات تجريبية فقط — لا يوجد تحليل ذكاء اصطناعي.</p>
+                            <p class="form-note" role="note">{{ inspection['result']['label'] }}</p>
+                            {% if inspection['image_url'] %}<img class="plant-image" src="{{ inspection['image_url'] }}" alt="صورة الفحص">{% endif %}
+                            <h4>احتمالات</h4><ul>{% for item in inspection['result']['conditions'] %}<li>{{ item }}</li>{% endfor %}</ul>
+                            <h4>أعراض</h4><ul>{% for item in inspection['result']['symptoms'] %}<li>{{ item }}</li>{% endfor %}</ul>
+                            <h4>إرشادات العناية</h4><ul>{% for item in inspection['result']['care_guidance'] %}<li>{{ item }}</li>{% endfor %}</ul>
+                            <h4>توصيات</h4><ul>{% for item in inspection['result']['recommendations'] %}<li>{{ item }}</li>{% endfor %}</ul>
+                            <p class="empty-state">{{ inspection['result']['uncertainty'] }}</p>
+                        </article>
+                    {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="empty-state">لا توجد سجلات فحص متاحة بعد.</p>
+                {% endif %}
             </section>
 
             <section aria-labelledby="care-history-title">
