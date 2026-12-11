@@ -35,13 +35,18 @@
   - Added an accessible Arabic RTL image-selection placeholder; image uploading and storage remain deferred to T07.
   - Added a success confirmation linking the completed save to the new plant's details, plus clear save-error feedback that preserves entered values.
   - Passed all 13 automated tests, including focused T04 checks for the image placeholder/reference, validation, save errors, and success flow.
+  - Completed T05 — My Plants Screen.
+  - Implemented the plant list with loading, empty, results, error, and retry states, plus four loading skeleton cards and separate cards for duplicate plant names.
+  - Added Arabic registration-date display with a safe fallback for missing or invalid dates; plant names and notes render as text.
+  - Kept the safe image placeholder; image upload, storage, and serving are deferred to T07. Follow-up and inspection data are not available in the current data model.
+  - Passed all 22 automated tests. Manually checked duplicate-name cards, correct details navigation, literal rendering of HTML-like plant names, and four skeleton cards under slow network conditions. Browser JavaScript behavior was not tested automatically.
 
 - **Doing:**
   - None.
 
 - **Next:**
-  1. Start T05 — My Plants Screen.
-  2. Proceed through the remaining tickets in the documented order, reviewing each completed ticket before moving to the next.
+  1. Start T06 — review the documented ticket sequence and proceed with the next planned ticket.
+  2. Continue through the remaining tickets in order, reviewing each completed ticket before moving to the next.
 
 - **Blocked:** None.
 
@@ -58,6 +63,7 @@
 - SQLite has been selected and implemented for the initial Plant table.
 - T03 passed all 8 automated tests and the manual browser test.
 - T04 Add Plant screen is implemented and passed all 13 automated tests; no manual browser check has been recorded.
+- T05 My Plants screen is implemented and passed all 22 automated tests; the listed browser behaviors were checked manually, not through automated browser testing.
 - No image-storage method has been finalized or implemented.
 - No AI model has been selected, trained, or integrated.
 - No deployment or hosting platform has been finalized.

@@ -77,9 +77,77 @@ class PlantStorageTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertIn("لافندر".encode(), response.data)
-        plants_response = self.client.get("/plants")
-        self.assertIn("لافندر".encode(), plants_response.data)
-        self.assertIn("في الشرفة".encode(), plants_response.data)
+        plants_response = self.client.get("/api/plants")
+        self.assertEqual(plants_response.status_code, 200)
+        self.assertEqual(plants_response.json["plants"][0]["name"], "لافندر")
+        self.assertEqual(plants_response.json["plants"][0]["notes"], "في الشرفة")
+
+    def test_my_plants_page_starts_with_loading_skeleton_and_all_states(self):
+        response = self.client.get("/plants")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b'id="plants-loading"', response.data)
+        self.assertIn(b"plant-skeleton", response.data)
+        self.assertEqual(response.data.count(b'class="plant-card plant-skeleton"'), 4)
+        self.assertIn(b'id="plants-empty"', response.data)
+        self.assertIn(b'id="plants-error"', response.data)
+        self.assertIn(b'id="plants-retry"', response.data)
+        self.assertIn(b'id="plants-results"', response.data)
+        self.assertIn("إضافة نبتة".encode(), response.data)
+
+    def test_plants_endpoint_returns_individual_records_without_image_reference(self):
+        with self.app.app_context():
+            first = create_plant("نعناع", image_reference="javascript:alert(1)")
+            second = create_plant("نعناع")
+
+        response = self.client.get("/api/plants")
+
+        self.assertEqual(response.status_code, 200)
+        plants = response.json["plants"]
+        self.assertEqual(len(plants), 2)
+        self.assertEqual({plant["name"] for plant in plants}, {"نعناع"})
+        self.assertEqual(len({plant["id"] for plant in plants}), 2)
+        self.assertNotIn("image_reference", plants[0])
+        self.assertNotIn("javascript:alert(1)", response.get_data(as_text=True))
+        self.assertNotIn("inspection_date", plants[0])
+        self.assertNotIn("status", plants[0])
+
+    def test_plants_endpoint_returns_empty_list(self):
+        response = self.client.get("/api/plants")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json, {"plants": []})
+
+    def test_plants_endpoint_reports_retrieval_error_and_can_retry(self):
+        with self.app.app_context():
+            plant = create_plant("ريحان")
+
+        with patch.object(
+            app_module,
+            "list_plants",
+            side_effect=[sqlite3.OperationalError("private database detail"), [plant]],
+        ):
+            first_response = self.client.get("/api/plants")
+            retry_response = self.client.get("/api/plants")
+
+        self.assertEqual(first_response.status_code, 503)
+        self.assertIn("تعذر تحميل النباتات", first_response.json["error"])
+        self.assertNotIn(b"private database detail", first_response.data)
+        self.assertEqual(retry_response.status_code, 200)
+        self.assertEqual(retry_response.json["plants"][0]["name"], "ريحان")
+
+    def test_my_plants_javascript_fetches_retries_and_uses_safe_image_placeholder(self):
+        response = self.client.get("/static/js/main.js")
+        script = response.get_data(as_text=True)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('fetch(apiUrl', script)
+        self.assertIn('retryButton.addEventListener("click", loadPlants)', script)
+        self.assertIn('showPlantsState("empty")', script)
+        self.assertIn('showPlantsState("error")', script)
+        self.assertIn('className = "plant-image-placeholder"', script)
+        self.assertNotIn("image_reference", script)
+        response.close()
 
     def test_add_form_has_optional_image_placeholder_without_upload(self):
         response = self.client.get("/plants/add")

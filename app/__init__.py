@@ -1,11 +1,26 @@
 
 import os
 import sqlite3
+from datetime import datetime
 
-from flask import Flask, abort, redirect, render_template, request, url_for
+from flask import Flask, abort, jsonify, redirect, render_template, request, url_for
 
 from .database import init_app as init_database
 from .plant_store import create_plant, get_plant, list_plants
+
+
+def format_registration_date(value):
+    """Format the stored UTC timestamp for the Arabic plant list."""
+    if not isinstance(value, str) or not value.strip():
+        return "تاريخ التسجيل غير متاح"
+
+    try:
+        registered_at = datetime.strptime(value.strip(), "%Y-%m-%d %H:%M:%S")
+    except ValueError:
+        return "تاريخ التسجيل غير متاح"
+
+    formatted = registered_at.strftime("%d/%m/%Y، %H:%M UTC")
+    return formatted.translate(str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩"))
 
 
 def create_app(test_config=None):
@@ -27,7 +42,29 @@ def create_app(test_config=None):
 
     @app.route("/plants")
     def my_plants():
-        return render_template("my_plants.html", plants=list_plants())
+        return render_template("my_plants.html")
+
+    @app.route("/api/plants")
+    def plants_data():
+        try:
+            plants = list_plants()
+        except sqlite3.Error:
+            return jsonify(error="تعذر تحميل النباتات. يرجى المحاولة مرة أخرى."), 503
+
+        return jsonify(
+            plants=[
+                {
+                    "id": plant["id"],
+                    "name": plant["name"],
+                    "registered_at": plant["registered_at"],
+                    "registered_at_display": format_registration_date(
+                        plant["registered_at"]
+                    ),
+                    "notes": plant["notes"],
+                }
+                for plant in plants
+            ]
+        )
 
     @app.route("/assistant")
     def assistant():

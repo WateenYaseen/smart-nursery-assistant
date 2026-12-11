@@ -4,27 +4,44 @@
 {% block title %}نباتاتي | مشتلك الذكي{% endblock %}
 
 {% block content %}
-    <section class="card" aria-labelledby="plants-title">
-        <h1 id="plants-title">نباتاتي</h1>
-        <p>تظهر هنا سجلات النباتات الفردية المحفوظة.</p>
-
-        {% if plants %}
-            <div class="plant-list">
-                {% for plant in plants %}
-                    <article class="demo-plant" aria-labelledby="plant-{{ plant['id'] }}-title">
-                        <h2 id="plant-{{ plant['id'] }}-title">{{ plant['name'] }}</h2>
-                        <p class="plant-meta">رقم السجل: {{ plant['id'] }} · تاريخ التسجيل: {{ plant['registered_at'] }}</p>
-                        {% if plant['notes'] %}
-                            <p>{{ plant['notes'] }}</p>
-                        {% endif %}
-                        <a class="button" href="{{ url_for('plant_details', plant_id=plant['id']) }}">عرض التفاصيل</a>
-                    </article>
-                {% endfor %}
+    <section class="card my-plants-page" id="my-plants-page" aria-labelledby="plants-title"
+        data-api-url="{{ url_for('plants_data') }}" data-details-url="{{ url_for('my_plants') }}">
+        <div class="plants-heading">
+            <div>
+                <h1 id="plants-title">نباتاتي</h1>
+                <p>تابع نباتاتك وافتح سجل كل نبتة للاطلاع على تفاصيلها.</p>
             </div>
-        {% else %}
-            <p class="empty-state">لا توجد نباتات محفوظة بعد. أضف أول نبتة للبدء.</p>
-        {% endif %}
+            <a class="button" href="{{ url_for('add_plant') }}">إضافة نبتة</a>
+        </div>
 
-        <a class="text-link" href="{{ url_for('add_plant') }}">إضافة نبتة</a>
+        <div id="plants-loading" class="plants-state plants-loading" aria-live="polite" aria-busy="true">
+            <p class="visually-hidden">جارٍ تحميل النباتات...</p>
+            {% for item in range(4) %}
+                <div class="plant-card plant-skeleton" aria-hidden="true">
+                    <div class="plant-image-placeholder skeleton-block"></div>
+                    <div class="plant-skeleton-copy">
+                        <div class="skeleton-line skeleton-line-title"></div>
+                        <div class="skeleton-line"></div>
+                        <div class="skeleton-line skeleton-line-short"></div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <div id="plants-empty" class="plants-state empty-state" hidden>
+            <h2>لا توجد نباتات بعد</h2>
+            <p>أضف أول نبتة لتبدأ بمتابعة سجلها.</p>
+            <a class="button" href="{{ url_for('add_plant') }}">إضافة نبتة</a>
+        </div>
+
+        <div id="plants-error" class="plants-state error-state" role="alert" hidden>
+            <h2>تعذر تحميل النباتات</h2>
+            <p>تحقق من الاتصال بقاعدة البيانات ثم حاول مرة أخرى.</p>
+            <button id="plants-retry" class="button" type="button">إعادة المحاولة</button>
+        </div>
+
+        <div id="plants-results" class="plants-state" hidden aria-live="polite" aria-busy="false">
+            <div id="plant-list" class="plant-list"></div>
+        </div>
     </section>
 {% endblock %}
