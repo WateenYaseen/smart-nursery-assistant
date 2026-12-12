@@ -1,7 +1,7 @@
 # T09 — AI Assistant Chat Interface
 
-**Priority:** Medium  
-**Estimate:** 1 working day  
+**Priority:** Medium\
+**Estimate:** 1 working day\
 **Status:** In Progress
 
 ## Why
@@ -53,3 +53,5 @@ The owner needs a conversational interface to ask plant-care questions and recei
 - User and assistant message text is stored as text and rendered with template escaping or DOM `textContent`.
 - The 11 focused assistant tests cover conversation creation, history lists, titles, plant filtering, shared IDs, persistence, context, errors, and safe rendering. The full suite passes 72 tests: 68 passed and 4 symlink tests skipped because Windows denied symlink creation with `WinError 1314`.
 - Manual browser behavior checks are complete and passed. Comparison with a verifiable T09 Figma frame remains pending, so T09 stays In Progress.
+
+The current assistant is a persistent Demo/Test interface, not an AI system. The owner subsequently reported all 10 main application manual scenarios passed; this is not independent ticket-specific verification. Figma visual comparison remains pending.

@@ -183,7 +183,7 @@ if (myPlantsPage) {
         const summary = document.createElement("p");
         summary.textContent = compact
             ? `فحوصات محفوظة: ${Number(plant.inspection_count) || 0}`
-            : `آخر فحص محفوظ: ${Number(plant.inspection_count) || 0}`;
+            : `عدد الفحوصات: ${Number(plant.inspection_count) || 0}`;
         content.append(summary);
 
         if (!compact && plant.registered_at_display) {

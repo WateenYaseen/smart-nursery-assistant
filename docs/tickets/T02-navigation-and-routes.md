@@ -1,7 +1,7 @@
 # T02 — Main Navigation and Routes
 
-**Priority:** High  
-**Estimate:** 1 working day  
+**Priority:** High\
+**Estimate:** 1 working day\
 **Status:** Done
 
 ## Why
@@ -47,3 +47,7 @@ The application must also maintain the planned login entry point before providin
 - The main navigation appears after the login entry flow.
 - Add Plant, Plant Details, and Plant Inspection / Results are accessed through relevant screen actions rather than being additional main navigation items.
 - All routes must remain consistent with the approved UI design and system architecture.
+
+## Session Seven Status Note
+
+The required routes and main navigation are implemented. The Login route is a demo entry point only; direct route access is not protected. No authentication behavior is implied by T02.

@@ -1,8 +1,8 @@
 # T01 — Application Structure
 
-**Priority:** High  
-**Estimate:** 1 working day  
-**Status:** Planned
+**Priority:** High\
+**Estimate:** 1 working day\
+**Status:** Done
 
 ## Why
 
@@ -39,3 +39,9 @@ The application structure must support the planned login entry point, the main a
 - Database selection and implementation are deferred to T03.
 - Image-storage decisions and implementation are deferred to the image-upload ticket.
 - The application structure must remain consistent with the approved system architecture and UI design documents.
+
+## Implementation Evidence
+
+- The Flask application, shared templates/components, Arabic RTL entry screens, responsive styles, local run path, and test foundation exist.
+- The Login form is a demo entry only; it does not authenticate or protect routes. Authentication is outside the current MVP.
+- Session Seven status reconciliation: foundation work is implemented. Current Figma visual verification remains a separate pending activity (T12).

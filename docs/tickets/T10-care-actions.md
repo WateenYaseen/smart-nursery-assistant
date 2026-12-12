@@ -1,7 +1,7 @@
 # T10 — Owner-Confirmed Care Actions
 
-**Priority:** Medium  
-**Estimate:** 1 working day  
+**Priority:** Medium\
+**Estimate:** 1 working day\
 **Status:** In Progress
 
 ## Why
@@ -45,4 +45,7 @@ The owner needs to record care actions that have actually been performed so the 
 - Plant Details lets the owner confirm and save a completed action, displays only that plant's saved actions, and shows action times in Asia/Amman using the existing timezone-aware inspection formatter. Recommendations are never converted to care actions automatically.
 - A unique form submission token and client-side submit guard prevent duplicate saves. Success, validation, and database errors have clear feedback; entered details are preserved after errors.
 - Eleven focused care-action tests pass. The full suite passes 83 tests: 79 passed and 4 symlink tests skipped because Windows denied symlink creation with `WinError 1314`.
+- The acceptance item for linking an action to a persisted recommendation is deferred: the current MVP has no recommendation entity or stored recommendations.
 - Manual browser care-action checks are complete and passed. Comparison with the Plant Details Figma design remains pending, so T10 stays In Progress.
+
+The owner subsequently reported all 10 main application manual scenarios passed. This is owner-confirmed and not independently mapped to T10. Figma visual comparison remains pending.

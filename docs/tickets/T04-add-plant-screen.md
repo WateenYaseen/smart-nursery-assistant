@@ -1,8 +1,8 @@
 # T04 — Add Plant Screen
 
-**Priority:** High  
-**Estimate:** 1 working day  
-**Status:** Done
+**Priority:** High\
+**Estimate:** 1 working day\
+**Status:** In Progress — functional implementation present; visual verification pending
 
 ## Why
 
@@ -37,6 +37,10 @@ The owner needs to register each individual plant before managing its details or
 - The system must not automatically match an uploaded image to an existing plant record.
 - The plant image is optional during registration.
 - Plant registration must work even when no image is provided.
-- The image upload and storage mechanism will be implemented through the shared image-upload work in T07.
-- Until image upload is available, the plant record must support an empty image reference.
+- Shared image upload and storage were implemented in T07; the plant image remains optional.
+- Image upload is implemented; the plant image remains optional, so the plant record must support an empty image reference.
 - This ticket does not include inspection image analysis or AI functionality.
+
+## Session Seven Status Note
+
+The form and image handling are implemented. The Figma visual comparison has not been verified in a rendered application and remains pending in T12; the owner-reported 10 manual scenarios are not mapped to this ticket individually.

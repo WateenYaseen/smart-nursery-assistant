@@ -1,88 +1,63 @@
-# Smart Nursery Assistant — Development Tickets
+# Smart Nursery Assistant — Ticket Backlog
 
-This folder contains the implementation backlog for the Smart Nursery Assistant MVP.
+Ticket statuses distinguish implementation from remaining evidence/design work. This is a solo project; finish and review one ticket at a time. Current MVP constraints in `../decisions.md` take precedence over older future-goal phrasing in ticket descriptions.
 
-The tickets are organized in a practical development order. Each ticket is intended to represent a small task that can be completed, tested, and reviewed independently, approximately within one working day.
+## Phase 1 — Foundation
 
-## 1. Development Order
+| Ticket | Title | Status |
+|---|---|---|
+| T01 | Application Structure | Done |
+| T02 | Main Navigation and Routes | Done |
+| T03 | Plant Data Model and Storage | Done |
 
-| Order | Ticket | Title | Priority |
-|---|---|---|---|
-| 1 | T01 | Application Structure | High |
-| 2 | T02 | Main Navigation and Routes | High |
-| 3 | T03 | Plant Data Model and Storage | High |
-| 4 | T04 | Add Plant Screen | High |
-| 5 | T05 | My Plants Screen | High |
-| 6 | T06 | Plant Details Screen | High |
-| 7 | T07 | Image Upload and Inspection Flow | High |
-| 8 | T08 | Inspection Results and History | High |
-| 9 | T09 | AI Assistant Chat Interface | Medium |
-| 10 | T10 | Owner-Confirmed Care Actions | Medium |
+## Phase 2 — Plant Management
 
-## 2. Why This Order?
+| Ticket | Title | Status |
+|---|---|---|
+| T04 | Add Plant Screen | In Progress — visual verification pending |
+| T05 | My Plants Screen | Done |
+| T06 | Plant Details Screen | In Progress — visual verification pending |
 
-The development starts with the basic application structure and navigation so that the main screens have a stable foundation.
+## Phase 3 — Inspection and History
 
-The Login screen is the application's entry point, followed by the Home Dashboard after the user enters the application. The initial structure and navigation can prepare these entry points without requiring the full authentication implementation to be completed.
+| Ticket | Title | Status |
+|---|---|---|
+| T07 | Image Upload and Inspection Flow | In Progress — Figma visual verification pending |
+| T08 | Inspection Results and History | In Progress — Figma visual verification pending |
 
-The plant data model and storage are implemented before plant-management features because the application needs a consistent way to create and retrieve individual plant records.
+## Phase 4 — Assistant and Care Records
 
-The Add Plant and My Plants screens establish the basic plant-management workflow. Plant Details then brings together the information and history associated with an individual plant.
+| Ticket | Title | Status |
+|---|---|---|
+| T09 | AI Assistant Chat Interface | In Progress — Demo/Test only; Figma visual verification pending |
+| T10 | Owner-Confirmed Care Actions | In Progress — Figma visual verification pending |
 
-Image upload and inspection flow are implemented before displaying inspection results and history.
+## Phase 5 — Documentation and visual handover
 
-The assistant interface follows the plant and inspection foundations so it can use relevant plant context and available records.
+| Ticket | Title | Status |
+|---|---|---|
+| T11 | Reconcile Documentation and Ticket Statuses | Complete; owner review of completed deliverable pending |
+| T12 | Figma and Responsive Visual Verification | Not Started / blocked on accessible references and render verification |
 
-Finally, owner-confirmed care-action logging connects recommendations with actions that were actually performed.
+## Phase 6 — Future planning (approval-gated)
 
-## 3. First Three Tickets
+| Ticket | Title | Status |
+|---|---|---|
+| T13 | AI Feasibility and Evaluation Plan | Blocked pending separate owner approval of AI planning scope |
+| T14 | Authentication and Data-Access Design | Blocked pending separate owner approval; design only, no implementation authorization |
+| T15 | Deployment and Operations Selection | Not Started; hosting/deployment scope and provider remain undecided |
 
-The first three planned development tasks are:
+## Verification record
 
-1. **T01 — Application Structure:** Set up the basic application project, folder organization, and initial application entry points.
-2. **T02 — Main Navigation and Routes:** Add navigation and routes for Login, Home, My Plants, and Assistant, with access to the other screens through relevant actions.
-3. **T03 — Plant Data Model and Storage:** Evaluate and select the database technology, define and implement the initial plant-record structure, and support basic storage operations.
+The latest automated result recorded for the project is 86 passed and 4 skipped. The skips are Windows symlink tests that could not create symlinks because of OS permissions. The owner reported that all 10 main application manual scenarios passed; this is owner-confirmed, not independently verified here, and no ticket-by-ticket mapping is available. Figma visual verification remains pending; inaccessible frames must not be guessed or marked complete.
 
-These tasks provide the foundation for the remaining implementation work.
+## Dependencies and approval gates
 
-## 4. Important Technical Decision Timing
+- T01–T10 retain their original functional sequence. The current implementation includes Demo/Test inspection outputs and assistant replies; those must remain explicitly labeled.
+- T11 reconciles project docs and T01–T10 status notes. It does not change code or scope.
+- T12 depends on accessible approved Figma frames and a working render/browser method. It must record unverified screens rather than invent details.
+- T13 depends on separate owner approval to conduct AI feasibility planning. It may evaluate options only; it does not select a final model/provider or authorize integration. Dataset, categories, training, and metrics remain undecided.
+- T14 depends on separate owner approval to plan authentication. Its design work does not authorize adding accounts, sessions, authentication, or access control.
+- T15 requires owner confirmation that deployment planning is in scope. It must evaluate options rather than assume a hosting provider.
 
-The following technical decisions are assigned to the relevant development stages:
-
-- **Database technology:** Evaluated and selected during T03.
-- **Image-storage method:** Evaluated and selected during T07.
-- **Authentication implementation:** Not yet selected. The Login screen and its entry route do not by themselves implement authentication.
-- **AI model and framework:** Not selected yet.
-- **Conversational AI provider or approach:** Not selected yet.
-- **Deployment and hosting:** Not selected yet.
-
-Any approved technical decision or major change must be reflected in the relevant project documentation, including `docs/stack.md` and `docs/decisions.md` when applicable.
-
-## 5. Definition of Done
-
-A ticket is considered complete when:
-
-- Its stated requirements have been implemented.
-- The listed acceptance conditions can be tested.
-- The affected screens or components work as expected.
-- No unrelated functionality has been added.
-- Relevant documentation is updated when necessary.
-- The changes are reviewed before moving to the next ticket.
-
-A ticket must not be marked as complete merely because its files or interface have been created. Its acceptance conditions must be tested.
-
-## 6. Scope Notes
-
-- The first version is a responsive, Arabic-first web application.
-- The interface is mobile-first and supports right-to-left Arabic layout.
-- The Login screen is a separate entry screen before the six main application screens.
-- Each individual plant has a separate record.
-- The owner selects the plant before starting an inspection.
-- Plant images and inspection images use the shared image-handling approach implemented in T07.
-- AI results are possible visual assessments, not guaranteed diagnoses.
-- Recommendations are separate from owner-confirmed care actions.
-- IoT sensors, automatic irrigation, and actual soil-moisture measurement are outside the MVP.
-- AI model training and final model selection are not assumed to be completed by these interface and foundation tickets.
-- Authentication implementation is not assumed to be completed by the Login interface or navigation tickets.
-
-The tickets may be refined during implementation if technical findings require changes. Any major scope or architecture change should be documented in `docs/decisions.md` before being treated as an approved project decision.
+Tickets should be reviewed against `docs/decisions.md`, `docs/requirements.md`, and `docs/PROJECT_SKILL.md` before work begins.

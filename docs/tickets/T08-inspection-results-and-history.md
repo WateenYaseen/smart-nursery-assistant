@@ -1,7 +1,7 @@
 # T08 — Inspection Results and History
 
-**Priority:** High  
-**Estimate:** 1 working day  
+**Priority:** High\
+**Estimate:** 1 working day\
 **Status:** In Progress
 
 ## Why
@@ -52,4 +52,4 @@ The owner needs to review inspection results and keep saved inspection records a
 - The save form and preview URL carry the exact staged image reference selected for the result. Both image serving and saving validate that reference while holding the per-plant lock; stale references are rejected instead of serving or saving a replacement. Staged-image cleanup after a committed save is best effort and logged if it fails.
 - Inspection dates remain stored in UTC and are converted only for display with the `Asia/Amman` IANA timezone. The pinned `tzdata` package supplies timezone rules on Windows.
 - Automated coverage has been added for per-plant history, duplicate submissions, stale result pages and preview URLs, no-save behavior, image persistence, unavailable results, image serving, failed database persistence, post-commit cleanup failure, and Jordan-local display of UTC timestamps. The full suite passed 61 tests: 57 passed and 4 symlink tests were skipped because Windows returned `WinError 1314` while creating directory symlinks.
-- Manual browser testing and Figma comparison have not been performed; T08 remains In Progress pending review and visual verification.
+- The owner subsequently reported all 10 main application manual scenarios passed. This is owner-confirmed, not independently verified here, and the scenario-to-ticket mapping is unavailable. Figma visual verification remains pending; T08 remains In Progress.

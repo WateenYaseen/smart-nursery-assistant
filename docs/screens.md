@@ -1,15 +1,17 @@
 # Smart Nursery Assistant — Application Screens
 
-**Program:** IEEE WIE JS Mentorship Program 2026  
-**Track:** AI & Programming  
-**Status:** Updated after Task 04 UI Design and Backlog  
+**Program:** IEEE WIE JS Mentorship Program 2026\
+**Track:** AI & Programming\
+**Status:** Updated after Task 04 UI Design and Backlog\
 **Last Updated:** 2026-12-10
+
+**Implementation note (Session Seven):** These screen descriptions are design/product intent. The current Login screen is a demo entry only; inspection/results and assistant replies are Demo/Test. Real AI and authentication are not implemented and require separate approval. Figma visual comparison remains pending.
 
 ## Overview
 
 The Smart Nursery Assistant MVP includes one login entry screen followed by six main application screens.
 
-The login screen provides the entry point to the application. After successful authentication, the user can access the six main screens used to manage individual plant records, inspect plants, review results, and communicate with the AI assistant.
+The demo Login screen provides an entry point. Its continue action navigates to the six main screens; it does not authenticate the user. Those screens support plant records and histories, with inspection and assistant content labeled Demo/Test.
 
 The interface follows a mobile-first responsive design, with Arabic as the primary language, English as a secondary language, and right-to-left (RTL) support for Arabic.
 
@@ -38,7 +40,7 @@ Provides the initial entry point before the user accesses the main application.
 
 - Enter login credentials.
 - Submit the login form.
-- Access the main application after successful authentication.
+- Continue to the demo application (no authentication is performed).
 
 **Notes:**
 
@@ -136,7 +138,7 @@ The displayed information and history must belong to the selected plant record. 
 
 ## Screen 5: Plant Inspection / Results
 
-Allows the owner to upload a photo of a manually selected plant and review the available AI-assisted assessment.
+Allows the owner to upload a photo for a manually selected plant, view a clearly labeled Demo/Test example, and optionally save it to history. No image assessment is performed.
 
 **Main elements:**
 
@@ -196,12 +198,12 @@ Provides a conversational interface for asking questions about plants and their 
 
 The login screen is the entry point to the application.
 
-After successful authentication, the user accesses the six main screens through the application navigation and plant-specific actions.
+After using the demo entry, the user accesses the six main screens through navigation and plant-specific actions. Real authentication is not implemented.
 
 The main workflow is:
 
 1. Open the application and access the Login screen.
-2. Enter the application after successful authentication.
+2. Continue from the demo Login entry to the application (no authentication).
 3. Open the Home Dashboard.
 4. View the plant collection or create a new plant record.
 5. Open the details of an individual plant.

@@ -1,7 +1,7 @@
 # T03 — Plant Data Model and Storage
 
-**Priority:** High  
-**Estimate:** 1 working day  
+**Priority:** High\
+**Estimate:** 1 working day\
 **Status:** Done
 
 ## Why
@@ -45,3 +45,7 @@ A reliable initial data model is required before implementing plant-related feat
 - The optional image reference does not include implementing image upload or image-file storage. Those will be handled in the image-upload ticket.
 - Inspection history, recommendations, conversations, and care-action storage will be handled in their related tickets.
 - The data model must remain consistent with the approved system architecture and UI design.
+
+## Session Seven Status Note
+
+SQLite was selected and the Plant table was implemented in T03. Later tickets added `inspections`, `conversations`, `messages`, and `care_actions`; these are existing current tables, not outstanding T03 scope. Image files are stored separately under `instance/uploads/` as documented in T07/D33. Existing records are preserved by the additive schema setup.

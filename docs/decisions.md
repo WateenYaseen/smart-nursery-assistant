@@ -2,10 +2,22 @@
 
 **Program:** IEEE WIE JS Mentorship Program 2026
 **Track:** AI & Programming
-**Last Updated:** 2026-12-11
-**Update:** T07 Image Storage Selection
+**Last Updated:** 2026-12-12
+**Update:** Session Seven approved MVP scope and documentation reconciliation
 
 This document records the confirmed project decisions, design choices, rejected ideas, deferred features, and remaining open decisions for Smart Nursery Assistant.
+
+## Current Approved MVP Decisions — Session Seven
+
+These decisions govern the current MVP and take precedence over older descriptions of future goals in this log and related planning documents.
+
+1. **Demo/Test AI scope:** Inspection and assistant behavior remain Demo/Test only. Real AI capabilities are future goals. Do not integrate or implement a model or provider without separate owner approval.
+2. **Demo entry, not authentication:** The Login screen is a demonstration entry screen. Real authentication, accounts, sessions, and user-level access control are outside the current MVP and require separate approval.
+3. **No plant editing or deletion:** Editing and deleting plant records are outside the current MVP; this provisional decision may be revisited later.
+4. **No offline mode:** Offline use and later synchronization are outside the current MVP. Intended use requires an internet connection; local development and testing remain possible.
+5. **AI categories and prioritization deferred:** Plant and condition categories and recommendation priorities are not finalized. Future AI planning must first select suitable data; dataset, model, training approach, and evaluation criteria are all unselected.
+
+Earlier AI product decisions (D1–D6, D11–D13, D15, D18–D20) describe future goals and constraints, not implemented MVP capability. D31's authentication requirement is superseded for the current MVP by decision 2 above. This is a scope clarification, not authorization to implement AI or authentication.
 
 ## 1. Confirmed Project Decisions
 
@@ -163,11 +175,9 @@ The corresponding visual frames must be maintained in the design reference. Any 
 **Reason:** The visual design and implementation details need to be documented separately and clearly.
 
 ### D31. Login Entry Screen and Authentication
-**Decision:** The application will display a Login screen as its first entry screen. Authentication is required before accessing the main application.
+**Decision:** The application displays a Login screen as a demo entry point. Real authentication is not part of the current MVP. Accounts, sessions, authentication, and user-level access control require separate owner approval before implementation.
 
-The Login screen is separate from the six main application screens.
-
-The authentication implementation method has not yet been selected. The Login interface and its navigation entry point do not mean that authentication functionality has already been implemented.
+The Login screen is separate from the six main application screens. Its continue action opens the demo application; it does not validate credentials or protect routes.
 
 **Reason:** The application should provide a defined access point before displaying nursery records and other main application features.
 
@@ -200,14 +210,14 @@ The authentication implementation method has not yet been selected. The Login in
 ### D32. SQLite for Initial Plant Records
 **Decision:** Use SQLite through Python's built-in `sqlite3` module for the initial Plant table. No additional database package or paid service is required.
 
-The database contains only Plant records in T03. Inspection, care-action, recommendation, conversation, message, and knowledge data remain conceptual until their related tickets. Image-file storage remains assigned to T07.
+The current database contains `plants`, `inspections`, `conversations`, `messages`, and `care_actions`. Recommendations and a plant-knowledge store are not persisted. Image files are stored separately under local `instance/uploads/` storage as decided in D33.
 
 **Reason:** SQLite provides persistent local storage for the current single-owner Flask MVP with a small implementation footprint and no additional database package.
 
 ### D33. Image-Storage Selection During T07
 **Decision:** Store image files locally under `instance/uploads/`, using separate `plants/` and `inspections/<plant-id>/` directories. Generate UUID filenames and derive file extensions from the detected image format. Support JPEG, PNG, and WebP only; enforce a 5 MB file limit and a 25 megapixel limit. Use Pillow to validate, verify, fully decode, and re-encode images without EXIF metadata. Serve images through a Flask route, outside the public static directory.
 
-Plant image references remain in the existing nullable `image_reference` field; no schema change is needed. Inspection uploads remain staged under the selected plant until T08 introduces persisted inspection records. Per-plant replacement/removal uses process-local locks; this does not coordinate multiple application worker processes or hosts. Pillow 13.0.0 and Flask 3.1.3 are pinned in `requirements.txt` for the current Python 3.14.11 environment.
+Plant image references remain in the existing nullable `image_reference` field; no plant-schema change was needed. T07 initially staged inspection uploads; T08 later added persisted inspection records and copies the image into saved inspection storage when the owner saves the record. Per-plant replacement/removal uses process-local locks; this does not coordinate multiple application worker processes or hosts. Pillow 13.0.0 and Flask 3.1.3 are pinned in `requirements.txt` for the current Python 3.14.11 environment.
 
 Authentication is not implemented. The uploaded-image route does not enforce user-level authorization, so the application does not claim cross-user privacy or access isolation for uploaded image URLs.
 
@@ -260,41 +270,36 @@ It identified inconsistencies in the earlier documentation:
 
 ## 6. Decisions Still Open
 
-The following decisions have not yet been finalized:
+The following decisions remain open for future planning and are not authorization to implement out-of-scope capabilities:
 
-- Exact plant types and disease categories supported in the first version.
+- Dataset-based plant and condition categories and recommendation priorities.
 - Final training and evaluation datasets.
 - Dataset suitability, label quality, licensing, and coverage.
 - Final AI model and model framework.
 - Conversational AI implementation approach and provider.
 - Database migration or replacement needs, if future requirements exceed the initial SQLite plant-record storage.
-- Authentication implementation method.
+- Authentication method and access-control design, only if separately approved for a later scope.
 - Model deployment method.
 - Hosting platform.
-- Offline-access requirements.
+- Whether to revisit offline operation in a later scope (excluded from the current MVP).
 - Detailed recommendation prioritization rules.
-- Detailed plant-record editing and deletion rules.
+- Whether the provisional exclusion of plant editing/deletion should later change.
 - Final evaluation metrics and acceptance thresholds.
-- Exact method for retaining and retrieving conversation history.
+- Any future conversation-history retention changes beyond the current SQLite implementation.
+- Offline mode and synchronization remain excluded from this MVP; any future change requires a separate scope decision.
 
 These decisions will be finalized during implementation and testing when technical feasibility and available resources are clearer.
 
 ## 7. Current Project Status
 
-At the time of this update:
-
-- The project scope, requirements, and conceptual data model have been documented.
-- Six main application screens have been designed.
-- A separate Login entry screen has been added to the UI design.
-- The visual design reference is maintained in Figma.
-- The design documentation is available in `docs/design.md`.
-- The system architecture has been updated to include the authentication component and Login flow.
-- Ten development tickets have been prepared under `docs/tickets/`.
-- The tickets and project documentation have been reviewed for consistency.
-- The Flask application foundation and T01–T02 navigation have been implemented.
-- T03 implemented SQLite storage for the initial Plant table; image storage remains assigned to T07.
-- No authentication implementation method has been selected.
-- No final AI model has been selected or trained.
-- The full application and its later-ticket features are not yet complete.
+- The local Flask MVP contains the six main screens and a separate demo Login entry.
+- SQLite stores plants, inspections, conversations, messages, and care actions. Validated images are stored locally under `instance/uploads/`.
+- Inspection examples and assistant responses are Demo/Test only. No AI/model/provider or sourced knowledge system is connected.
+- No authentication, accounts, sessions, user-level access control, plant editing/deletion, or offline/synchronization is implemented or included in the current MVP.
+- The latest recorded automated suite result is 86 passed and 4 skipped due to Windows symlink-permission limitations. It was not rerun for Session Seven documentation work.
+- The owner reported all 10 main application manual scenarios passed; this is owner-confirmed, not independently verified here, with no per-ticket mapping.
+- Figma visual verification remains pending where frames or rendering access were unavailable. No complete visual audit is claimed.
+- No hosting or deployment platform has been selected; the application is not deployed.
+- T01–T03 and T05 are marked Done. T04 and T06–T10 remain In Progress where visual comparison or ticket-level evidence is pending. T11–T15 are in `docs/tickets/README.md`.
 
 This decision log will be updated whenever a major project decision changes or a previously open decision is finalized.

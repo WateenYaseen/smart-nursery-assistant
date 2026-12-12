@@ -1,8 +1,10 @@
 # Smart Nursery Assistant — UI Design
 
-**Program:** IEEE WIE JS Mentorship Program 2026  
-**Track:** AI & Programming  
+**Program:** IEEE WIE JS Mentorship Program 2026\
+**Track:** AI & Programming\
 **Status:** Updated proposed UI design
+
+**Implementation note (Session Seven):** This document describes design intent, not verified implementation. Current inspection/results and assistant content are Demo/Test only; Login is not authentication. Figma visual verification remains pending. Do not infer inaccessible frames or mark all states as visually verified.
 
 ## 1. Design Overview
 
@@ -57,8 +59,8 @@ Allow the owner to access the application before viewing and managing nursery in
 
 ### Important Notes
 
-- Login must be the first screen shown when accessing the application.
-- Successful authentication provides access to the main application.
+- The demo Login entry is shown first in the current prototype; continuing only navigates to Home.
+- Real authentication and access control are outside the current MVP and require separate approval.
 - Authentication implementation details remain subject to the technical decisions made during development.
 
 ## 3. Screen 2 — Home Dashboard

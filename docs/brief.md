@@ -1,20 +1,22 @@
 # Smart Nursery Assistant
 ## Business Requirements Document (BRD)
 
-**Program:** IEEE WIE JS Mentorship Program 2026  
-**Track:** AI & Programming  
-**Project Stage:** Planning and Documentation  
-**Document Status:** Updated after Task 03 Fresh-Chat Test
+**Program:** IEEE WIE JS Mentorship Program 2026\
+**Track:** AI & Programming\
+**Project Stage:** Local MVP prototype and Session Seven handover
+**Document Status:** Vision preserved; current MVP boundary added for Session Seven
+
+> **Current MVP boundary:** The application currently provides plant record management and persisted histories with Demo/Test inspection and assistant content. It does not analyze images, provide model-generated advice, or authenticate users. Real AI and authentication require separate owner approval. This brief's AI capabilities below describe future goals, not implemented functionality.
 
 ## 1. Project Overview
 
-Smart Nursery Assistant is an AI-assisted, responsive web application designed to help nursery owners inspect, understand, and manage individual plants.
+Smart Nursery Assistant is a responsive web prototype for organizing individual plant records. The longer-term product vision includes AI-assisted inspection, but no AI is implemented in the current MVP.
 
-The application combines image-based plant identification, visible condition assessment, plant-care information, a conversational assistant, individual plant records, and recommendations.
+The future product vision combines image-based plant identification, visible condition assessment, plant-care information, a conversational assistant, individual plant records, and recommendations. The current implementation provides records and histories with Demo/Test inspection and assistant content only.
 
 The primary device for the initial version is an Android smartphone, accessed through a web browser. The project is not a native Android application.
 
-The first version will focus on a real nursery workflow and support only plant types and conditions that can be reasonably supported by available data and evaluation.
+Future AI categories must be selected only after suitable data and evaluation are chosen. The current MVP has no finalized categories.
 
 ## 2. The Problem
 
@@ -116,9 +118,9 @@ It may prioritize plants that need attention and explain the reason for each rec
 
 Suggested actions must remain separate from actions actually performed by the owner.
 
-## 5. First-Version Scope
+## 5. Future Product Vision — Not the Current MVP
 
-### Included
+### Intended future capabilities
 
 - Responsive web application.
 - Mobile-browser use, primarily on an Android smartphone.
@@ -134,7 +136,7 @@ Suggested actions must remain separate from actions actually performed by the ow
 - Owner-entered care-action logs.
 - Suggested next actions and follow-up prioritization.
 
-### Excluded or Deferred
+### Excluded or deferred
 
 - Native Android application.
 - Automatic matching of images to individual plant records.
@@ -147,6 +149,10 @@ Suggested actions must remain separate from actions actually performed by the ow
 - Continuous camera monitoring.
 - Employee management, inventory management, sales, and accounting.
 - Complex commercial farm-management features.
+- Real AI/model/provider integration until separately approved.
+- Authentication, accounts, sessions, and user-level access control until separately approved.
+- Plant editing/deletion in the current MVP (provisional exclusion).
+- Offline operation and synchronization in the current MVP.
 
 ## 6. Constraints and Success Considerations
 
