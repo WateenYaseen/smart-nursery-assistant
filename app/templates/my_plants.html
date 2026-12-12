@@ -1,47 +1,43 @@
 {% extends 'base.html' %}
 {% set active_nav = 'plants' %}
-
 {% block title %}نباتاتي | مشتلك الذكي{% endblock %}
-
 {% block content %}
-    <section class="card my-plants-page" id="my-plants-page" aria-labelledby="plants-title"
-        data-api-url="{{ url_for('plants_data') }}" data-details-url="{{ url_for('my_plants') }}">
-        <div class="plants-heading">
-            <div>
-                <h1 id="plants-title">نباتاتي</h1>
-                <p>تابع نباتاتك وافتح سجل كل نبتة للاطلاع على تفاصيلها.</p>
-            </div>
-            <a class="button" href="{{ url_for('add_plant') }}">إضافة نبتة</a>
-        </div>
-
-        <div id="plants-loading" class="plants-state plants-loading" aria-live="polite" aria-busy="true">
-            <p class="visually-hidden">جارٍ تحميل النباتات...</p>
-            {% for item in range(4) %}
-                <div class="plant-card plant-skeleton" aria-hidden="true">
-                    <div class="plant-image-placeholder skeleton-block"></div>
-                    <div class="plant-skeleton-copy">
-                        <div class="skeleton-line skeleton-line-title"></div>
-                        <div class="skeleton-line"></div>
-                        <div class="skeleton-line skeleton-line-short"></div>
-                    </div>
-                </div>
-            {% endfor %}
-        </div>
-
-        <div id="plants-empty" class="plants-state empty-state" hidden>
-            <h2>لا توجد نباتات بعد</h2>
-            <p>أضف أول نبتة لتبدأ بمتابعة سجلها.</p>
-            <a class="button" href="{{ url_for('add_plant') }}">إضافة نبتة</a>
-        </div>
-
-        <div id="plants-error" class="plants-state error-state" role="alert" hidden>
-            <h2>تعذر تحميل النباتات</h2>
-            <p>تحقق من الاتصال بقاعدة البيانات ثم حاول مرة أخرى.</p>
-            <button id="plants-retry" class="button" type="button">إعادة المحاولة</button>
-        </div>
-
-        <div id="plants-results" class="plants-state" hidden aria-live="polite" aria-busy="false">
-            <div id="plant-list" class="plant-list"></div>
-        </div>
-    </section>
+<section class="screen" id="my-plants-page" aria-labelledby="plants-title" data-api-url="{{ url_for('plants_data') }}" data-details-url="/plants" aria-busy="true">
+    <header class="screen-heading">
+        <h1 id="plants-title">نباتاتي</h1>
+        <p>عرض جميع نباتات المشتل وإدارة سجلاتها</p>
+    </header>
+    <div id="plants-controls" hidden>
+    <label class="search-field">
+        <span class="visually-hidden">ابحث عن نبات</span>
+        <input id="plant-search" type="search" placeholder="ابحث عن نبات" autocomplete="off">
+    </label>
+    <div class="filter-row" role="group" aria-label="تصفية النباتات">
+        <button class="filter-chip" type="button" data-filter="all" aria-pressed="true">جميع النباتات</button>
+        <button class="filter-chip" type="button" data-filter="inspections" aria-pressed="false">لديها فحوصات</button>
+        <button class="filter-chip" type="button" data-filter="care" aria-pressed="false">لديها عناية مسجلة</button>
+    </div>
+    </div>
+    <div id="plants-loading" class="plants-state plants-loading" aria-live="polite" aria-busy="true">
+        <span class="visually-hidden">جارٍ تحميل النباتات...</span>
+        {% for item in range(4) %}<div class="plant-card plant-skeleton" aria-hidden="true"></div>{% endfor %}
+    </div>
+    <div id="plants-empty" class="plants-state empty-card" hidden>
+        <div class="empty-mark" aria-hidden="true">＋</div>
+        <h2>لا توجد نباتات بعد</h2>
+        <p>أضف أول نبتة لتبدأ بمتابعة سجلها.</p>
+        <a class="button button-wide" href="{{ url_for('add_plant') }}">إضافة أول نبتة</a>
+    </div>
+    <div id="plants-error" class="plants-state error-card" role="alert" hidden>
+        <div class="state-mark" aria-hidden="true">!</div>
+        <h2>تعذر تحميل النباتات</h2>
+        <p>تحقق من الاتصال بقاعدة البيانات ثم حاول مرة أخرى.</p>
+        <button id="plants-retry" class="button button-wide" type="button">إعادة المحاولة</button>
+    </div>
+    <div id="plants-results" class="plants-state" hidden aria-live="polite" aria-busy="false">
+        <div id="plant-list" class="plant-list"></div>
+        <p id="plants-no-match" class="empty-card text-small" hidden>لا توجد نباتات تطابق البحث والتصفية.</p>
+    </div>
+    <a class="button button-wide plants-add-button" href="{{ url_for('add_plant') }}">إضافة نبتة</a>
+</section>
 {% endblock %}

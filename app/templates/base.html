@@ -2,22 +2,24 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#fbeee6">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#f9f3e8">
     <title>{% block title %}مشتلك الذكي{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
-    <header class="site-header">
-        {% include 'components/_header.html' %}
-    </header>
-
-    <main class="app-main">
-        {% block content %}{% endblock %}
-    </main>
-
-    <p class="access-note" role="note">ملاحظة تطوير: المسارات متاحة مباشرة حاليًا ولا يوجد تحقق من تسجيل الدخول.</p>
-    {% include 'components/_main_nav.html' %}
-    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <div class="app-shell">
+        <header class="site-header">
+            {% include 'components/_header.html' %}
+        </header>
+        <main class="app-main">
+            {% block content %}{% endblock %}
+        </main>
+        {% include 'components/_main_nav.html' %}
+        <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+    </div>
 </body>
 </html>

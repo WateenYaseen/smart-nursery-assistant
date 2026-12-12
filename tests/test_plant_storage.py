@@ -7,6 +7,8 @@ from unittest.mock import patch
 
 import app as app_module
 from app import create_app, format_registration_date
+from app.care_store import create_care_action, new_care_action_submission_key
+from app.inspection_store import new_submission_key, save_inspection
 from app.plant_store import create_plant, get_plant, list_plants
 
 
@@ -94,6 +96,53 @@ class PlantStorageTests(unittest.TestCase):
         self.assertIn(b'id="plants-retry"', response.data)
         self.assertIn(b'id="plants-results"', response.data)
         self.assertIn("إضافة نبتة".encode(), response.data)
+
+    def test_dashboard_summary_uses_only_saved_counts_and_recent_records(self):
+        with self.app.app_context():
+            first = create_plant("ريحان")
+            second = create_plant("نعناع")
+            save_inspection(first["id"], new_submission_key())
+            create_care_action(
+                first["id"], "watering", "تم السقي", new_care_action_submission_key()
+            )
+
+        response = self.client.get("/api/dashboard")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json["counts"], {
+            "plant_count": 2, "inspection_count": 1, "care_action_count": 1
+        })
+        plants = {plant["id"]: plant for plant in response.json["plants"]}
+        self.assertEqual(plants[first["id"]]["inspection_count"], 1)
+        self.assertEqual(plants[first["id"]]["care_action_count"], 1)
+        self.assertEqual(plants[second["id"]]["inspection_count"], 0)
+        self.assertEqual({item["event_type"] for item in response.json["activity"]},
+                         {"plant", "inspection", "care"})
+
+    def test_plants_api_includes_real_history_counts_for_filters(self):
+        with self.app.app_context():
+            first = create_plant("ريحان")
+            second = create_plant("نعناع")
+            save_inspection(first["id"], new_submission_key())
+            create_care_action(
+                second["id"], "cleaning", None, new_care_action_submission_key()
+            )
+
+        response = self.client.get("/api/plants")
+        plants = {plant["name"]: plant for plant in response.json["plants"]}
+        self.assertEqual(plants["ريحان"]["inspection_count"], 1)
+        self.assertEqual(plants["ريحان"]["care_action_count"], 0)
+        self.assertEqual(plants["نعناع"]["inspection_count"], 0)
+        self.assertEqual(plants["نعناع"]["care_action_count"], 1)
+        self.assertNotIn("status", plants["ريحان"])
+
+    def test_my_plants_page_has_search_and_record_based_filters(self):
+        response = self.client.get("/plants")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b'id="plant-search"', response.data)
+        self.assertIn(b'data-filter="inspections"', response.data)
+        self.assertIn(b'data-filter="care"', response.data)
 
     def test_plants_endpoint_returns_individual_records_without_image_reference(self):
         with self.app.app_context():

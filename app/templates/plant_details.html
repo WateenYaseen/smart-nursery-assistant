@@ -1,149 +1,84 @@
 {% extends 'base.html' %}
 {% set active_nav = 'plants' %}
-
 {% block title %}تفاصيل النبتة | مشتلك الذكي{% endblock %}
-
 {% block content %}
-    <section class="card" aria-labelledby="plant-details-title">
-        {% if retrieval_error %}
-            <h1 id="plant-details-title">تفاصيل النبتة</h1>
-            <p class="form-error" role="alert">تعذر تحميل تفاصيل النبتة. يرجى المحاولة مرة أخرى.</p>
-            <a class="button" href="{{ url_for('plant_details', plant_id=plant_id) }}">إعادة المحاولة</a>
-            <a class="text-link" href="{{ url_for('my_plants') }}">العودة إلى نباتاتي</a>
-        {% else %}
-            <h1 id="plant-details-title">{{ plant['name'] }}</h1>
-            {% if plant_created %}
-                <p class="form-success" role="status">تم حفظ النبتة بنجاح. يمكنك مراجعة سجلها هنا.</p>
-            {% endif %}
-
+<section class="screen" aria-labelledby="plant-details-title">
+    {% if retrieval_error %}
+        <header class="screen-heading"><h1 id="plant-details-title">تفاصيل النبتة</h1><p>سجل العناية والمتابعة الخاص بالنبتة</p></header>
+        <div class="error-card"><div class="state-mark" aria-hidden="true">!</div><h2>تعذر تحميل تفاصيل النبتة.</h2><p>لا تزال بياناتك المحفوظة آمنة.</p><a class="button button-wide" href="{{ url_for('plant_details', plant_id=plant_id) }}">إعادة المحاولة</a></div>
+    {% else %}
+        <header class="screen-heading"><h1 id="plant-details-title">تفاصيل النبتة</h1><p>سجل العناية والمتابعة الخاص بالنبتة</p></header>
+        {% if plant_created %}<p class="form-success" role="status">تم حفظ النبتة بنجاح. يمكنك مراجعة سجلها هنا.</p>{% endif %}
+        <article class="card detail-hero">
             {% if plant_image_url %}
-                <img id="plant-details-image" class="plant-image" src="{{ plant_image_url }}" alt="صورة {{ plant['name'] }}">
-            {% else %}
-                <div class="plant-image-placeholder" role="img" aria-label="لا تتوفر صورة للنبتة">🌱</div>
-            {% endif %}
+                <div class="detail-avatar"><img id="plant-details-image" class="plant-image" src="{{ plant_image_url }}" alt="صورة {{ plant['name'] }}"></div>
+            {% else %}<div class="detail-avatar plant-image-placeholder" role="img" aria-label="لا تتوفر صورة للنبتة">{{ plant['name'][:1] }}</div>{% endif %}
+            <div><h2>{{ plant['name'] }}</h2><span class="demo-badge">سجل النبتة · رقم {{ plant['id'] }}</span><dl class="plant-details-list"><div><dt>رقم السجل</dt><dd>{{ plant['id'] }}</dd></div><div><dt>تاريخ التسجيل</dt><dd>{{ registered_at_display }}</dd></div></dl></div>
+        </article>
+        <section class="detail-section" aria-labelledby="care-summary-title">
+            <h2 id="care-summary-title" class="section-title">ملخص العناية</h2>
+            <div class="panel care-summary">
+                {% if plant['notes'] %}<p>{{ plant['notes'] }}</p>{% else %}<p class="muted">لا توجد ملاحظات مسجلة لهذه النبتة.</p>{% endif %}
+                <p class="detail-meta">تاريخ التسجيل: {{ registered_at_display }}</p>
+            </div>
+        </section>
 
-            <dl class="plant-details-list">
-                <div>
-                    <dt>رقم السجل</dt>
-                    <dd>{{ plant['id'] }}</dd>
-                </div>
-                <div>
-                    <dt>تاريخ التسجيل</dt>
-                    <dd>{{ registered_at_display }}</dd>
-                </div>
-                {% if plant['notes'] %}
-                    <div>
-                        <dt>ملاحظات</dt>
-                        <dd>{{ plant['notes'] }}</dd>
-                    </div>
-                {% endif %}
-            </dl>
-
-            <a class="button" href="{{ url_for('plant_inspection', plant_id=plant['id']) }}">بدء الفحص</a>
-            <a class="button button-secondary" href="{{ url_for('assistant', plant_id=plant['id']) }}">اسأل المساعد عن هذه النبتة</a>
-            <a class="button button-secondary" href="{{ url_for('my_plants') }}">العودة إلى نباتاتي</a>
-
-            <section aria-labelledby="inspection-history-title">
-                <h2 id="inspection-history-title">سجل الفحوصات</h2>
-{% if request.args.get('saved') %}<p class="form-success" role="status">تم حفظ الفحص بنجاح.</p>{% endif %}
-                {% if history_error %}
-                    <p class="form-error" role="alert">تعذر تحميل سجل الفحوصات. حاول مرة أخرى.</p>
-                    <a class="button button-secondary" href="{{ url_for('plant_details', plant_id=plant['id']) }}">إعادة المحاولة</a>
-                {% elif inspections %}
-                    <div class="inspection-history">
+        <section class="detail-section" aria-labelledby="inspection-history-title">
+            <h2 id="inspection-history-title" class="section-title">سجل الفحوصات</h2>
+            {% if request.args.get('saved') %}<p class="form-success" role="status">تم حفظ الفحص بنجاح.</p>{% endif %}
+            {% if history_error %}
+                <div class="error-card"><h2>تعذر تحميل سجل الفحوصات.</h2><a class="text-link" href="{{ url_for('plant_details', plant_id=plant['id']) }}">إعادة المحاولة</a></div>
+            {% elif inspections %}
+                <div class="history-list">
                     {% for inspection in inspections %}
-                        <article class="card inspection-history-item">
+                        <article class="history-card">
                             <h3>فحص {{ inspection['inspected_at_display'] }}</h3>
-                            <p class="form-note">بيانات تجريبية فقط — لا يوجد تحليل ذكاء اصطناعي.</p>
-                            <p class="form-note" role="note">{{ inspection['result']['label'] }}</p>
+                            <span class="demo-badge">بيانات تجريبية فقط — لا يوجد تحليل ذكاء اصطناعي.</span>
+                            <p>{{ inspection['result']['label'] }}</p>
                             {% if inspection['image_url'] %}<img class="plant-image" src="{{ inspection['image_url'] }}" alt="صورة الفحص">{% endif %}
-                            <h4>احتمالات</h4><ul>{% for item in inspection['result']['conditions'] %}<li>{{ item }}</li>{% endfor %}</ul>
-                            <h4>أعراض</h4><ul>{% for item in inspection['result']['symptoms'] %}<li>{{ item }}</li>{% endfor %}</ul>
-                            <h4>إرشادات العناية</h4><ul>{% for item in inspection['result']['care_guidance'] %}<li>{{ item }}</li>{% endfor %}</ul>
-                            <h4>توصيات</h4><ul>{% for item in inspection['result']['recommendations'] %}<li>{{ item }}</li>{% endfor %}</ul>
-                            <p class="empty-state">{{ inspection['result']['uncertainty'] }}</p>
+                            <h4>احتمالات تجريبية</h4><ul>{% for item in inspection['result']['conditions'] %}<li>{{ item }}</li>{% endfor %}</ul>
+                            <h4>أعراض تجريبية</h4><ul>{% for item in inspection['result']['symptoms'] %}<li>{{ item }}</li>{% endfor %}</ul>
+                            <h4>إرشادات عناية تجريبية</h4><ul>{% for item in inspection['result']['care_guidance'] %}<li>{{ item }}</li>{% endfor %}</ul>
+                            <p class="form-note">{{ inspection['result']['uncertainty'] }}</p>
                         </article>
                     {% endfor %}
-                    </div>
-                {% else %}
-                    <p class="empty-state">لا توجد سجلات فحص متاحة بعد.</p>
-                {% endif %}
-            </section>
-
-            <section aria-labelledby="care-history-title">
-                <h2 id="care-history-title">سجل العناية</h2>
-                {% if request.args.get('care_action_saved') %}
-                    <p class="form-success" role="status">تم تسجيل إجراء العناية الذي أكدت تنفيذه.</p>
-                {% endif %}
-                {% if care_history_error %}
-                    <p class="form-error" role="alert">تعذر تحميل سجل العناية. حاول مرة أخرى.</p>
-                    <a class="text-link" href="{{ url_for('plant_details', plant_id=plant['id']) }}">إعادة المحاولة</a>
-                {% elif care_actions %}
-                    <div class="care-action-list">
-                        {% for care_action in care_actions %}
-                            <article class="care-action-item">
-                                <h3>{{ care_action_type_labels[care_action['action_type']] }}</h3>
-                                <p class="plant-meta">{{ care_action['performed_at_display'] }}</p>
-                                {% if care_action['details'] %}
-                                    <p class="care-action-details">{{ care_action['details'] }}</p>
-                                {% endif %}
-                            </article>
-                        {% endfor %}
-                    </div>
-                {% else %}
-                    <p class="empty-state">لا توجد إجراءات عناية مسجلة بعد.</p>
-                {% endif %}
-
-                <div class="care-action-form-section">
-                    <h3>تسجيل إجراء عناية تم تنفيذه</h3>
-                    <p class="form-note">لن يُسجل الإجراء إلا بعد تأكيدك أنه نُفذ بالفعل. التوصيات لا تُسجل تلقائياً كإجراءات مكتملة.</p>
-                    {% if care_action_error %}
-                        <p class="form-error" role="alert">{{ care_action_error }}</p>
-                    {% endif %}
-                    <form
-                        id="care-action-form"
-                        method="post"
-                        action="{{ url_for('plant_details', plant_id=plant['id']) }}"
-                        aria-busy="false"
-                    >
-                        <input type="hidden" name="submission_key" value="{{ care_action_submission_key }}">
-                        <div class="form-field">
-                            <label for="care-action-type">نوع العناية</label>
-                            <select id="care-action-type" name="action_type" required>
-                                <option value="">اختر نوع العناية</option>
-                                {% for action_type, label in care_action_type_labels.items() %}
-                                    <option value="{{ action_type }}" {% if care_action_type_value == action_type %}selected{% endif %}>{{ label }}</option>
-                                {% endfor %}
-                            </select>
-                        </div>
-                        <div class="form-field">
-                            <label for="care-action-details">تفاصيل إضافية (اختياري)</label>
-                            <textarea id="care-action-details" name="details" rows="3">{{ care_action_details_value or '' }}</textarea>
-                        </div>
-                        <button class="button" type="submit">حفظ إجراء العناية</button>
-                    </form>
                 </div>
-            </section>
+            {% else %}<div class="empty-card text-small">لا توجد سجلات فحص متاحة بعد.</div>{% endif %}
+        </section>
 
-            <section class="assistant-history" aria-labelledby="plant-assistant-history-title">
-                <h2 id="plant-assistant-history-title">محادثات المساعد لهذه النبتة</h2>
-                <a class="button button-secondary" href="{{ url_for('assistant', plant_id=plant['id']) }}">ابدأ محادثة جديدة</a>
-                {% if conversation_history_error %}
-                    <p class="form-error" role="alert">تعذر تحميل محادثات هذه النبتة. حاول مرة أخرى.</p>
-                    <a class="text-link" href="{{ url_for('plant_details', plant_id=plant['id']) }}">إعادة المحاولة</a>
-                {% elif conversations %}
-                    <div class="assistant-conversation-list">
-                        {% for conversation in conversations %}
-                            <a class="assistant-conversation-link" href="{{ url_for('assistant', conversation_id=conversation['id']) }}">
-                                <span class="assistant-conversation-title">{{ conversation['title'] }}</span>
-                                <span class="assistant-conversation-context">محادثة مرتبطة بهذه النبتة</span>
-                            </a>
-                        {% endfor %}
-                    </div>
-                {% else %}
-                    <p class="empty-state">لا توجد محادثات محفوظة لهذه النبتة بعد.</p>
-                {% endif %}
-            </section>
-        {% endif %}
-    </section>
+        <div class="action-list detail-actions">
+            <a class="button button-wide" href="{{ url_for('plant_inspection', plant_id=plant['id']) }}">بدء الفحص</a>
+            <a class="button button-secondary button-wide" href="{{ url_for('assistant', plant_id=plant['id']) }}">اسأل المساعد عن هذه النبتة</a>
+        </div>
+
+        <section class="detail-section" aria-labelledby="care-history-title">
+            <h2 id="care-history-title" class="section-title">سجل العناية</h2>
+            {% if request.args.get('care_action_saved') %}<p class="form-success" role="status">تم تسجيل إجراء العناية الذي أكدت تنفيذه.</p>{% endif %}
+            {% if care_history_error %}
+                <div class="error-card"><h2>تعذر تحميل سجل العناية.</h2><a class="text-link" href="{{ url_for('plant_details', plant_id=plant['id']) }}">إعادة المحاولة</a></div>
+            {% elif care_actions %}
+                <div class="care-action-list">{% for care_action in care_actions %}<article class="care-action-item"><h3>{{ care_action_type_labels[care_action['action_type']] }}</h3><p class="plant-meta">{{ care_action['performed_at_display'] }}</p>{% if care_action['details'] %}<p>{{ care_action['details'] }}</p>{% endif %}</article>{% endfor %}</div>
+            {% else %}<div class="empty-card text-small">لا توجد إجراءات عناية مسجلة بعد.</div>{% endif %}
+            <div class="care-action-form-section">
+                <h3>تسجيل إجراء عناية تم تنفيذه</h3>
+                <p class="form-note">لن يُسجل الإجراء إلا بعد تأكيدك أنه نُفذ بالفعل. التوصيات لا تُسجل تلقائياً كإجراءات مكتملة.</p>
+                {% if care_action_error %}<p class="form-error" role="alert">{{ care_action_error }}</p>{% endif %}
+                <form id="care-action-form" class="form" method="post" action="{{ url_for('plant_details', plant_id=plant['id']) }}" aria-busy="false">
+                    <input type="hidden" name="submission_key" value="{{ care_action_submission_key }}">
+                    <div class="form-field"><label for="care-action-type">نوع العناية</label><select id="care-action-type" name="action_type" required><option value="">اختر نوع العناية</option>{% for action_type, label in care_action_type_labels.items() %}<option value="{{ action_type }}" {% if care_action_type_value == action_type %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+                    <div class="form-field"><label for="care-action-details">تفاصيل إضافية (اختياري)</label><textarea id="care-action-details" name="details" rows="3">{{ care_action_details_value or '' }}</textarea></div>
+                    <button class="button button-wide" type="submit">حفظ إجراء العناية</button>
+                </form>
+            </div>
+        </section>
+
+        <section class="detail-section assistant-history" aria-labelledby="plant-assistant-history-title">
+            <h2 id="plant-assistant-history-title" class="section-title">محادثات المساعد لهذه النبتة</h2>
+            <a class="button button-secondary button-wide" href="{{ url_for('assistant', plant_id=plant['id']) }}">ابدأ محادثة جديدة</a>
+            {% if conversation_history_error %}<p class="form-error" role="alert">تعذر تحميل محادثات هذه النبتة. حاول مرة أخرى.</p>
+            {% elif conversations %}<div class="assistant-conversation-list">{% for conversation in conversations %}<a class="assistant-conversation-link" href="{{ url_for('assistant', conversation_id=conversation['id']) }}"><span class="assistant-conversation-title">{{ conversation['title'] }}</span><span class="assistant-conversation-context">محادثة مرتبطة بهذه النبتة</span></a>{% endfor %}</div>
+            {% else %}<p class="empty-card text-small">لا توجد محادثات محفوظة لهذه النبتة بعد.</p>{% endif %}
+        </section>
+    {% endif %}
+</section>
 {% endblock %}

@@ -1,41 +1,31 @@
 {% extends 'base.html' %}
 {% set active_nav = 'plants' %}
-
 {% block title %}إضافة نبتة | مشتلك الذكي{% endblock %}
-
 {% block content %}
-    <section class="card" aria-labelledby="add-plant-title">
+<section class="screen" aria-labelledby="add-plant-title">
+    <header class="screen-heading">
         <h1 id="add-plant-title">إضافة نبتة</h1>
-        <p>أدخل اسم النبتة. يمكنك إضافة ملاحظات اختيارية.</p>
-
-        {% if error %}
-            <p class="form-error" role="alert">{{ error }}</p>
-        {% endif %}
-
-        <form id="add-plant-form" method="post" enctype="multipart/form-data" action="{{ url_for('add_plant') }}">
-            <div class="form-field">
-                <label for="name">اسم النبتة</label>
-                <input id="name" name="name" type="text" value="{{ name_value }}" autocomplete="off" required>
-            </div>
-
-            <div class="form-field">
-                <label for="notes">ملاحظات (اختياري)</label>
-                <textarea id="notes" name="notes" rows="4">{{ notes_value }}</textarea>
-            </div>
-
-            <div class="form-field">
-                <label for="plant-image">صورة النبتة (اختياري)</label>
-                <div class="image-placeholder">
-                    <input id="plant-image" name="plant_image" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="plant-image-note plant-image-error">
-                    <p id="plant-image-note" class="form-note">الصورة اختيارية: JPEG أو PNG أو WebP، بحد أقصى 5 ميغابايت.</p>
-                    <p id="plant-image-error" class="form-error" role="alert" hidden></p>
-                    <div id="plant-image-preview" class="image-preview" hidden></div>
-                </div>
-            </div>
-
-            <button class="button" type="submit">حفظ النبتة</button>
-        </form>
-
-        <a class="button button-secondary" href="{{ url_for('my_plants') }}">العودة إلى نباتاتي</a>
-    </section>
+        <p>أدخل بيانات النبتة وأرفق صورتها لإضافتها إلى المشتل</p>
+    </header>
+    {% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
+    <form id="add-plant-form" class="form form-card" method="post" enctype="multipart/form-data" action="{{ url_for('add_plant') }}" aria-busy="false">
+        <div class="upload-panel">
+            <div class="upload-mark" aria-hidden="true">＋</div>
+            <label for="plant-image">إرفاق صورة النبتة</label>
+            <input id="plant-image" name="plant_image" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="plant-image-note plant-image-error">
+            <p id="plant-image-note" class="form-note">اختياري · JPEG أو PNG أو WebP · حتى 5 ميغابايت</p>
+            <p id="plant-image-error" class="form-error" role="alert" hidden></p>
+            <div id="plant-image-preview" class="image-preview" hidden></div>
+        </div>
+        <div class="form-field">
+            <label for="name">اسم النبتة</label>
+            <input id="name" name="name" type="text" value="{{ name_value }}" placeholder="مثال: الريحان" autocomplete="off" required>
+        </div>
+        <div class="form-field">
+            <label for="notes">ملاحظات (اختياري)</label>
+            <textarea id="notes" name="notes" rows="3" placeholder="أضف معلومات إضافية عن النبتة">{{ notes_value }}</textarea>
+        </div>
+        <button class="button" type="submit">حفظ النبتة</button>
+    </form>
+</section>
 {% endblock %}

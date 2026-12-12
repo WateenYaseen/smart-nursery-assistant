@@ -6,7 +6,7 @@
 {% block content %}
     <section
         id="assistant-page"
-        class="card assistant-card"
+        class="screen assistant-screen assistant-card"
         dir="rtl"
         aria-labelledby="assistant-title"
         data-send-url="{{ url_for('assistant_messages') }}"
@@ -16,11 +16,14 @@
         data-plant-name="{{ plant['name'] if plant else '' }}"
         aria-busy="false"
     >
-        <h1 id="assistant-title">المساعد</h1>
-        <a
-            class="button assistant-new-conversation"
-            href="{{ url_for('assistant') }}"
-        >محادثة جديدة</a>
+        <header class="screen-heading">
+            <h1 id="assistant-title">المساعد الذكي</h1>
+            <p>إرشادات ومحادثات لمتابعة النباتات</p>
+        </header>
+        <div class="assistant-toolbar">
+            {% if plant %}<span class="filter-chip" aria-label="النبتة المحددة">النبتة المحددة: {{ plant['name'] }}</span>{% else %}<span class="demo-badge">محادثة عامة</span>{% endif %}
+            <a class="button assistant-new-conversation" href="{{ url_for('assistant') }}">محادثة جديدة</a>
+        </div>
         <p class="assistant-demo-notice" role="note">
             هذه واجهة Demo/Test فقط. لا يوجد نموذج أو مزود ذكاء اصطناعي متصل، والردود ليست إرشادات فعلية.
         </p>

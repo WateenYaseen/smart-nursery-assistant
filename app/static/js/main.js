@@ -29,6 +29,91 @@ if (addPlantForm) {
     });
 }
 
+const dashboardPage = document.querySelector("#dashboard-page");
+if (dashboardPage) {
+    const loading = document.querySelector("#dashboard-loading");
+    const error = document.querySelector("#dashboard-error");
+    const content = document.querySelector("#dashboard-content");
+    const plantsBox = document.querySelector("#dashboard-plants");
+    const plantsEmpty = document.querySelector("#dashboard-empty");
+    const activityBox = document.querySelector("#dashboard-activity");
+    const activityEmpty = document.querySelector("#dashboard-activity-empty");
+    const retry = document.querySelector("#dashboard-retry");
+
+    function element(tag, className, value) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (value !== undefined) node.textContent = value;
+        return node;
+    }
+
+    function dashboardPlantCard(plant) {
+        const card = document.createElement("article");
+        card.className = "plant-card";
+        const avatar = element("div", "plant-avatar", String(plant.name || "ن").trim().slice(0, 1));
+        avatar.setAttribute("aria-hidden", "true");
+        if (typeof plant.image_url === "string" && plant.image_url.startsWith("/uploads/")) {
+            const image = element("img", "", "");
+            image.src = plant.image_url;
+            image.alt = `صورة ${String(plant.name || "النبتة")}`;
+            avatar.replaceChildren(image);
+        }
+        const copy = element("div", "plant-copy");
+        const heading = element("h2");
+        const link = element("a", "", String(plant.name || ""));
+        link.href = `/plants/${Number(plant.id)}`;
+        heading.append(link);
+        copy.append(heading, element("p", "", `فحوصات محفوظة: ${Number(plant.inspection_count) || 0}`));
+        const chip = element("span", `plant-chip${Number(plant.inspection_count) ? "" : " is-empty"}`,
+            Number(plant.inspection_count) ? `${Number(plant.inspection_count)} فحوصات` : "لا توجد فحوصات");
+        card.append(avatar, copy, chip);
+        return card;
+    }
+
+    function renderDashboard(data) {
+        document.querySelector("#dashboard-plant-count").textContent = String(data.counts.plant_count ?? 0);
+        document.querySelector("#dashboard-inspection-count").textContent = String(data.counts.inspection_count ?? 0);
+        plantsBox.replaceChildren();
+        plantsEmpty.hidden = Number(data.counts.plant_count) !== 0;
+        for (const plant of data.plants) plantsBox.append(dashboardPlantCard(plant));
+
+        activityBox.replaceChildren();
+        const labels = { plant: "تم تسجيل النبتة", inspection: "تم حفظ فحص", care: "تم تسجيل عناية" };
+        for (const item of data.activity) {
+            const row = element("li", "activity-item");
+            const link = element("a", "", `${labels[item.event_type] || "نشاط مسجل"}: ${item.plant_name}`);
+            link.href = `/plants/${Number(item.plant_id)}`;
+            const time = element("time", "", item.occurred_at_display || "");
+            row.append(link, time);
+            activityBox.append(row);
+        }
+        activityEmpty.hidden = data.activity.length !== 0;
+    }
+
+    async function loadDashboard() {
+        loading.hidden = false;
+        error.hidden = true;
+        content.hidden = true;
+        dashboardPage.setAttribute("aria-busy", "true");
+        try {
+            const response = await fetch(dashboardPage.dataset.apiUrl, { headers: { Accept: "application/json" } });
+            const data = await response.json();
+            if (!response.ok || !data.counts || !Array.isArray(data.plants) || !Array.isArray(data.activity)) {
+                throw new Error("تعذر تحميل ملخص المشتل.");
+            }
+            renderDashboard(data);
+            content.hidden = false;
+        } catch (loadError) {
+            error.hidden = false;
+        } finally {
+            loading.hidden = true;
+            dashboardPage.setAttribute("aria-busy", "false");
+        }
+    }
+    retry?.addEventListener("click", loadDashboard);
+    loadDashboard();
+}
+
 const myPlantsPage = document.querySelector("#my-plants-page");
 
 if (myPlantsPage) {
@@ -38,30 +123,42 @@ if (myPlantsPage) {
     const resultsState = document.querySelector("#plants-results");
     const plantList = document.querySelector("#plant-list");
     const retryButton = document.querySelector("#plants-retry");
+    const controls = document.querySelector("#plants-controls");
+    const searchInput = document.querySelector("#plant-search");
+    const noMatch = document.querySelector("#plants-no-match");
+    const filterButtons = Array.from(document.querySelectorAll("[data-filter]"));
     const apiUrl = myPlantsPage.dataset.apiUrl;
     const detailsUrl = myPlantsPage.dataset.detailsUrl;
+    let savedPlants = [];
+    let activeFilter = "all";
 
     function showPlantsState(state) {
         loadingState.hidden = state !== "loading";
         emptyState.hidden = state !== "empty";
         errorState.hidden = state !== "error";
         resultsState.hidden = state !== "results";
+        controls.hidden = state !== "results";
         myPlantsPage.setAttribute("aria-busy", String(state === "loading"));
     }
 
     function createPlantCard(plant) {
+        return makePlantCard(plant, false);
+    }
+
+    function makePlantCard(plant, compact = false) {
         const card = document.createElement("article");
         card.className = "plant-card";
 
         const imagePlaceholder = document.createElement("div");
         imagePlaceholder.className = "plant-image-placeholder";
+        imagePlaceholder.classList.add("plant-avatar");
         imagePlaceholder.setAttribute("role", "img");
         imagePlaceholder.setAttribute("aria-label", "لا تتوفر صورة للنبتة");
-        imagePlaceholder.textContent = "🌱";
+        imagePlaceholder.textContent = String(plant.name || "ن").trim().slice(0, 1);
         let cardImage = imagePlaceholder;
         if (typeof plant.image_url === "string" && plant.image_url.startsWith("/uploads/")) {
             const image = document.createElement("img");
-            image.className = "plant-image";
+            image.className = "plant-image plant-avatar";
             image.src = plant.image_url;
             image.alt = `صورة ${String(plant.name ?? "النبتة")}`;
             image.addEventListener("error", () => image.replaceWith(imagePlaceholder), { once: true });
@@ -70,7 +167,7 @@ if (myPlantsPage) {
         card.append(cardImage);
 
         const content = document.createElement("div");
-        content.className = "plant-card-content";
+        content.className = "plant-card-content plant-copy";
 
         const title = document.createElement("h2");
         const detailsLink = document.createElement("a");
@@ -83,27 +180,43 @@ if (myPlantsPage) {
         title.append(detailsLink);
         content.append(title);
 
-        const registeredAt = document.createElement("p");
-        registeredAt.className = "plant-meta";
-        registeredAt.textContent = `تاريخ التسجيل: ${String(
-            plant.registered_at_display ?? "تاريخ التسجيل غير متاح"
-        )}`;
-        content.append(registeredAt);
+        const summary = document.createElement("p");
+        summary.textContent = compact
+            ? `فحوصات محفوظة: ${Number(plant.inspection_count) || 0}`
+            : `آخر فحص محفوظ: ${Number(plant.inspection_count) || 0}`;
+        content.append(summary);
 
-        if (plant.notes) {
-            const notes = document.createElement("p");
-            notes.className = "plant-notes";
-            notes.textContent = String(plant.notes);
-            content.append(notes);
+        if (!compact && plant.registered_at_display) {
+            const registeredAt = document.createElement("p");
+            registeredAt.textContent = `تاريخ التسجيل: ${String(plant.registered_at_display)}`;
+            content.append(registeredAt);
         }
 
-        const detailsAction = document.createElement("a");
-        detailsAction.className = "text-link";
-        detailsAction.href = detailsLink.href;
-        detailsAction.textContent = "عرض التفاصيل";
-        content.append(detailsAction);
-        card.append(content);
+        const chip = document.createElement("span");
+        chip.className = `plant-chip${Number(plant.inspection_count) ? "" : " is-empty"}`;
+        chip.textContent = Number(plant.inspection_count)
+            ? `${Number(plant.inspection_count)} فحوصات`
+            : "لا توجد فحوصات";
+        const detailLink = document.createElement("a");
+        detailLink.className = "visually-hidden";
+        detailLink.href = detailsLink.href;
+        detailLink.textContent = "عرض التفاصيل";
+        content.append(detailLink);
+        card.append(content, chip);
         return card;
+    }
+
+    function renderPlants() {
+        const query = (searchInput?.value || "").trim().toLocaleLowerCase("ar");
+        const visible = savedPlants.filter((plant) => {
+            const matchesText = String(plant.name || "").toLocaleLowerCase("ar").includes(query);
+            const matchesFilter = activeFilter === "all"
+                || (activeFilter === "inspections" && Number(plant.inspection_count) > 0)
+                || (activeFilter === "care" && Number(plant.care_action_count) > 0);
+            return matchesText && matchesFilter;
+        });
+        plantList.replaceChildren(...visible.map(createPlantCard));
+        noMatch.hidden = visible.length !== 0;
     }
 
     async function loadPlants() {
@@ -123,13 +236,13 @@ if (myPlantsPage) {
                 throw new Error("Invalid plant response.");
             }
 
-            if (data.plants.length === 0) {
+            savedPlants = data.plants;
+            if (savedPlants.length === 0) {
                 showPlantsState("empty");
                 return;
             }
 
-            const cards = data.plants.map(createPlantCard);
-            plantList.replaceChildren(...cards);
+            renderPlants();
             showPlantsState("results");
         } catch (error) {
             showPlantsState("error");
@@ -137,6 +250,14 @@ if (myPlantsPage) {
     }
 
     retryButton.addEventListener("click", loadPlants);
+    searchInput?.addEventListener("input", renderPlants);
+    for (const button of filterButtons) {
+        button.addEventListener("click", () => {
+            activeFilter = button.dataset.filter || "all";
+            for (const candidate of filterButtons) candidate.setAttribute("aria-pressed", String(candidate === button));
+            renderPlants();
+        });
+    }
     loadPlants();
 }
 
@@ -238,6 +359,7 @@ if (plantDetailsImage) {
     plantDetailsImage.addEventListener("error", () => {
         const placeholder = document.createElement("div");
         placeholder.className = "plant-image-placeholder";
+        placeholder.classList.add("plant-avatar");
         placeholder.setAttribute("role", "img");
         placeholder.setAttribute("aria-label", "لا تتوفر صورة للنبتة");
         placeholder.textContent = "🌱";

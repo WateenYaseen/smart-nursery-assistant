@@ -2,39 +2,43 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#f9f3e8">
     <title>مشتلك الذكي | Smart Nursery Assistant</title>
-
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
-    <header class="site-header">
-        {% include 'components/_header.html' %}
-    </header>
-
-    <main>
-        <section class="card login-card" aria-labelledby="login-title">
-            <h1 id="login-title">تسجيل الدخول</h1>
-            <p>مرحباً بك في مشتلك الذكي</p>
-
-            <form id="login-form" data-next-url="{{ url_for('home') }}" aria-describedby="login-note">
-                <div class="form-field">
-                    <label for="email">البريد الإلكتروني</label>
-                    <input id="email" name="email" type="email" autocomplete="username" required>
+    <div class="app-shell login-shell">
+        <main class="login-main">
+            <section class="login-card" aria-labelledby="login-title">
+                <div class="login-mark" aria-hidden="true">ن</div>
+                <p class="login-brand">مشتلك الذكي</p>
+                <h1 id="login-title">مرحباً بعودتك</h1>
+                <p class="login-subtitle">سجّل الدخول لمتابعة نباتات المشتل وسجلات العناية بها</p>
+                <form id="login-form" class="login-form" data-next-url="{{ url_for('home') }}" aria-describedby="login-note">
+                    <div class="form-field">
+                        <label for="email">البريد الإلكتروني</label>
+                        <input id="email" name="email" type="email" autocomplete="username" placeholder="أدخل بريدك الإلكتروني" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="password">كلمة المرور</label>
+                        <input id="password" name="password" type="password" autocomplete="current-password" placeholder="أدخل كلمة المرور" required>
+                    </div>
+                    <span class="forgot-note" aria-disabled="true">هل نسيت كلمة المرور؟ (غير متاح)</span>
+                    <p id="login-note" class="form-note">تسجيل الدخول الفعلي غير مفعّل في هذه النسخة؛ المتابعة تعرض التطبيق التجريبي فقط.</p>
+                    <button class="button" type="submit">متابعة للعرض التجريبي</button>
+                </form>
+                <div class="login-alternatives">
+                    <span>إنشاء حساب جديد (غير متاح)</span>
+                    <a class="guest-link" href="{{ url_for('home') }}">المتابعة كزائر</a>
                 </div>
-
-                <div class="form-field">
-                    <label for="password">كلمة المرور</label>
-                    <input id="password" name="password" type="password" autocomplete="current-password" required>
-                </div>
-
-                <button class="button" type="submit">متابعة (عرض تجريبي)</button>
-            </form>
-            <p class="form-note" id="login-note">تسجيل الدخول الفعلي غير مفعّل في هذه النسخة.</p>
-        </section>
-    </main>
-
-    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+            </section>
+        </main>
+        <footer class="login-footer"><p class="login-privacy">تُحفظ بيانات نباتاتك وسجلات العناية بها في مكان واحد.</p></footer>
+    </div>
+    <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
 </body>
 </html>

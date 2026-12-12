@@ -1,16 +1,46 @@
 {% extends 'base.html' %}
 {% set active_nav = 'home' %}
-
 {% block title %}الرئيسية | مشتلك الذكي{% endblock %}
-
 {% block content %}
-    <section class="card home-card" aria-labelledby="home-title">
-        <p class="eyebrow">لوحة البداية</p>
-        <h1 id="home-title">أهلاً بك في مشتلك الذكي</h1>
-        <p>هذه الصفحة الرئيسية الأساسية، وستكون نقطة البداية لإدارة نباتاتك.</p>
-        <div class="action-list">
-            <a class="button" href="{{ url_for('add_plant') }}">إضافة نبتة</a>
-            <a class="button button-secondary" href="{{ url_for('my_plants') }}">ابدأ فحصًا باختيار نبتة</a>
+<section id="dashboard-page" class="screen" data-api-url="{{ url_for('dashboard_data') }}" aria-labelledby="home-title" aria-busy="true">
+    <header class="screen-heading">
+        <h1 id="home-title">الرئيسية</h1>
+        <p>نظرة عامة على نباتات المشتل</p>
+    </header>
+    <p class="dashboard-greeting">مرحباً بك في مشتلك 🌱</p>
+    <div id="dashboard-loading" class="plants-loading" aria-live="polite">
+        <div class="loading-card skeleton"></div><div class="loading-card skeleton"></div>
+        <div class="loading-card loading-card-tall skeleton"></div>
+        <p class="form-note">جارٍ تحميل بيانات المشتل...</p>
+    </div>
+    <div id="dashboard-error" class="dashboard-state error" role="alert" hidden>
+        <p>تعذر تحميل ملخص المشتل. يرجى المحاولة مرة أخرى.</p>
+        <button id="dashboard-retry" class="button button-secondary" type="button">إعادة المحاولة</button>
+    </div>
+    <div id="dashboard-content" hidden>
+        <div class="metric-grid" aria-label="ملخص السجلات">
+            <article class="metric-card"><span id="dashboard-plant-count" class="metric-value">0</span><span class="metric-label">نباتات مسجلة</span></article>
+            <article class="metric-card"><span id="dashboard-inspection-count" class="metric-value">0</span><span class="metric-label">فحوصات محفوظة</span></article>
         </div>
-    </section>
+        <section class="detail-section" aria-labelledby="dashboard-plants-title">
+            <h2 id="dashboard-plants-title" class="section-title">نباتاتك</h2>
+            <div id="dashboard-empty" class="empty-card" hidden>
+                <div class="empty-mark" aria-hidden="true">＋</div>
+                <h2>لم تضف أي نباتات إلى المشتل بعد.</h2>
+                <p>ستظهر هنا سجلات نباتاتك بعد إضافتها.</p>
+                <a class="button button-wide" href="{{ url_for('add_plant') }}">إضافة أول نبتة</a>
+            </div>
+            <div id="dashboard-plants" class="dashboard-plants"></div>
+        </section>
+        <div class="action-list">
+            <a class="button button-wide" href="{{ url_for('my_plants') }}">عرض جميع النباتات</a>
+            <a class="button button-secondary button-wide" href="{{ url_for('add_plant') }}">إضافة نبتة</a>
+        </div>
+        <section class="detail-section" aria-labelledby="dashboard-activity-title">
+            <h2 id="dashboard-activity-title" class="section-title">آخر نشاط مسجل</h2>
+            <p id="dashboard-activity-empty" class="empty-card text-small" hidden>لا يوجد نشاط محفوظ بعد.</p>
+            <ul id="dashboard-activity" class="dashboard-activity"></ul>
+        </section>
+    </div>
+</section>
 {% endblock %}

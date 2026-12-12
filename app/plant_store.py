@@ -30,9 +30,13 @@ def list_plants():
     """Return all saved plants, newest registrations first."""
     return get_db().execute(
         """
-        SELECT id, name, registered_at, notes, image_reference
-        FROM plants
-        ORDER BY registered_at DESC, id DESC
+        SELECT p.id, p.name, p.registered_at, p.notes, p.image_reference,
+               (SELECT COUNT(*) FROM inspections i WHERE i.plant_id = p.id)
+                   AS inspection_count,
+               (SELECT COUNT(*) FROM care_actions c WHERE c.plant_id = p.id)
+                   AS care_action_count
+        FROM plants p
+        ORDER BY p.registered_at DESC, p.id DESC
         """
     ).fetchall()
 
@@ -41,9 +45,49 @@ def get_plant(plant_id):
     """Return one plant by unique ID, or None when it does not exist."""
     return get_db().execute(
         """
-        SELECT id, name, registered_at, notes, image_reference
-        FROM plants
-        WHERE id = ?
+        SELECT p.id, p.name, p.registered_at, p.notes, p.image_reference,
+               (SELECT COUNT(*) FROM inspections i WHERE i.plant_id = p.id)
+                   AS inspection_count,
+               (SELECT COUNT(*) FROM care_actions c WHERE c.plant_id = p.id)
+                   AS care_action_count
+        FROM plants p
+        WHERE p.id = ?
         """,
         (plant_id,),
     ).fetchone()
+
+
+def get_dashboard_summary():
+    """Return dashboard counts and recent events using persisted records only."""
+    db = get_db()
+    counts = db.execute(
+        """SELECT
+               (SELECT COUNT(*) FROM plants) AS plant_count,
+               (SELECT COUNT(*) FROM inspections) AS inspection_count,
+               (SELECT COUNT(*) FROM care_actions) AS care_action_count"""
+    ).fetchone()
+    plants = db.execute(
+        """SELECT p.id, p.name, p.registered_at, p.notes, p.image_reference,
+                  (SELECT COUNT(*) FROM inspections i WHERE i.plant_id = p.id)
+                      AS inspection_count,
+                  (SELECT COUNT(*) FROM care_actions c WHERE c.plant_id = p.id)
+                      AS care_action_count
+           FROM plants p ORDER BY p.registered_at DESC, p.id DESC LIMIT 2"""
+    ).fetchall()
+    activity = db.execute(
+        """SELECT event_type, occurred_at, plant_id, plant_name FROM (
+               SELECT 'plant' AS event_type, registered_at AS occurred_at,
+                      id AS plant_id, name AS plant_name FROM plants
+               UNION ALL
+               SELECT 'inspection', i.inspected_at, i.plant_id, p.name
+               FROM inspections i JOIN plants p ON p.id = i.plant_id
+               UNION ALL
+               SELECT 'care', c.performed_at, c.plant_id, p.name
+               FROM care_actions c JOIN plants p ON p.id = c.plant_id
+           ) ORDER BY occurred_at DESC, event_type, plant_id DESC LIMIT 5"""
+    ).fetchall()
+    return {
+        "counts": dict(counts),
+        "plants": [dict(plant) for plant in plants],
+        "activity": [dict(item) for item in activity],
+    }

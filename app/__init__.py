@@ -47,7 +47,7 @@ from .inspection_store import (
     new_submission_key,
     save_inspection,
 )
-from .plant_store import create_plant, get_plant, list_plants
+from .plant_store import create_plant, get_dashboard_summary, get_plant, list_plants
 
 
 class _LockReleaseOnce:
@@ -169,6 +169,36 @@ def create_app(test_config=None):
     def home():
         return render_template("home.html")
 
+    @app.get("/api/dashboard")
+    def dashboard_data():
+        try:
+            summary = get_dashboard_summary()
+        except sqlite3.Error:
+            return jsonify(error="تعذر تحميل ملخص المشتل. يرجى المحاولة مرة أخرى."), 503
+
+        return jsonify(
+            counts=summary["counts"],
+            plants=[
+                {
+                    **plant,
+                    "registered_at_display": format_registration_date(
+                        plant["registered_at"]
+                    ),
+                    "image_url": _public_image_url(plant["image_reference"]),
+                }
+                for plant in summary["plants"]
+            ],
+            activity=[
+                {
+                    **item,
+                    "occurred_at_display": format_inspection_date(
+                        item["occurred_at"]
+                    ),
+                }
+                for item in summary["activity"]
+            ],
+        )
+
     @app.route("/plants")
     def my_plants():
         return render_template("my_plants.html")
@@ -191,6 +221,8 @@ def create_app(test_config=None):
                     ),
                     "notes": plant["notes"],
                     "image_url": _public_image_url(plant["image_reference"]),
+                    "inspection_count": plant["inspection_count"],
+                    "care_action_count": plant["care_action_count"],
                 }
                 for plant in plants
             ]

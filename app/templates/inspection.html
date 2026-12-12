@@ -4,14 +4,13 @@
 {% block title %}الفحص والنتائج | مشتلك الذكي{% endblock %}
 
 {% block content %}
-    <section class="card" aria-labelledby="inspection-title">
+    <section class="screen" aria-labelledby="inspection-title">
         {% if retrieval_error %}
-            <h1 id="inspection-title">فحص النبتة</h1>
-            <p class="form-error" role="alert">تعذر تحميل النبتة. يرجى المحاولة مرة أخرى.</p>
-            <a class="button" href="{{ url_for('plant_inspection', plant_id=plant_id) }}">إعادة المحاولة</a>
+            <header class="screen-heading"><h1 id="inspection-title">فحص النبتة</h1><p>فحص صورة النبتة المحددة</p></header>
+            <div class="error-card"><div class="state-mark" aria-hidden="true">!</div><h2>تعذر تحميل النبتة.</h2><p>يرجى المحاولة مرة أخرى.</p><a class="button button-wide" href="{{ url_for('plant_inspection', plant_id=plant_id) }}">إعادة المحاولة</a></div>
         {% else %}
-            <p class="eyebrow">النبتة: {{ plant['name'] }} — معرّف السجل: {{ plant['id'] }}</p>
-            <h1 id="inspection-title">فحص النبتة</h1>
+            <header class="screen-heading"><h1 id="inspection-title">فحص النبتة</h1><p>النبتة المحددة: {{ plant['name'] }}</p></header>
+            <span class="demo-badge">رقم السجل: {{ plant['id'] }}</span>
             <p>اختر صورة لهذه النبتة. سيتم حفظها مؤقتًا وربطها بسجلها؛ تحليل الصور غير متاح بعد.</p>
 
             {% if upload_too_large %}
@@ -39,15 +38,16 @@
                 </div>
             {% endif %}
 
-            <form id="inspection-form" method="post" enctype="multipart/form-data" action="{{ url_for('plant_inspection', plant_id=plant['id']) }}" data-has-staged="{{ 'true' if staged_image_url else 'false' }}">
-                <div class="form-field">
+            <form id="inspection-form" class="form" method="post" enctype="multipart/form-data" action="{{ url_for('plant_inspection', plant_id=plant['id']) }}" data-has-staged="{{ 'true' if staged_image_url else 'false' }}">
+                <div class="inspection-photo">
+                    <div class="upload-mark" aria-hidden="true">＋</div>
                     <label for="inspection-image">صورة الفحص</label>
                     <input id="inspection-image" name="inspection_image" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="inspection-image-note inspection-image-error">
                     <p id="inspection-image-note" class="form-note">JPEG أو PNG أو WebP، بحد أقصى 5 ميغابايت. الحد الأقصى للأبعاد 25 ميغابكسل.</p>
                     <p id="inspection-image-error" class="form-error" role="alert" hidden></p>
                     <div id="inspection-image-preview" class="image-preview" hidden></div>
                 </div>
-                <button class="button" type="submit">حفظ صورة الفحص</button>
+                <button class="button button-wide" type="submit">حفظ صورة الفحص</button>
             </form>
             {% if error %}
                 <p class="form-error" role="alert">{{ error }}</p>
